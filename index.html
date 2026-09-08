@@ -1,286 +1,63 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>내말대로 | AI 요청 최적화 · 사진 복원 · 영상화</title>
-<link rel="stylesheet" href="./assets/css/site.css?v=split5">
-<link rel="stylesheet" href="./assets/css/photo-editor.css?v=split2">
-<link rel="stylesheet" href="./assets/css/home-prompt-teaser.css?v=1">
-<style>
-.fun-prompts-note{margin:10px 2px 0;color:#8a8f98;font-size:10px;line-height:1.55;text-align:left}
-@media(max-width:640px){.fun-prompts-note{font-size:9.5px;margin-top:9px}}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내말대로 | AI가 멋대로 말고, 내말대로.</title>
+<meta name="description" content="하고 싶은 말을 AI 작업 요청으로. 이미지 제작, 부분수정, 화풍 변환 요청문을 무료로 만들고 원본과 중요한 정보를 지키세요.">
+<meta name="theme-color" content="#f7f5ef">
+<link rel="icon" type="image/webp" href="./assets/brand/logo-character.webp">
+<link rel="stylesheet" href="./assets/css/site.css?v=1.0.0"><link rel="stylesheet" href="./assets/css/photo-editor.css?v=1.0.0">
+<script defer src="./assets/js/prompt-engine.js?v=1.0.0"></script><script defer src="./assets/js/style-catalog.js?v=1.0.0"></script>
+<script defer src="./assets/js/app-core.js?v=1.0.0"></script><script defer src="./assets/js/photo-editor.js?v=1.0.0"></script><script defer src="./assets/js/app.js?v=1.0.0"></script>
 </head>
 <body>
-<div class="app">
-<header class="topbar">
-  <button class="brand-new" onclick="goHome()" aria-label="홈으로">
-    <span class="brand-mark">✦</span>
-    <span><strong>내말대로</strong><small>AI 요청 최적화 · 사진 복원 · 영상화</small></span>
-  </button>
-  <nav class="nav">
-    <button onclick="goHome()">홈</button>
-    <button onclick="scrollHome('services')">서비스</button>
-    <button onclick="scrollHome('examples')">활용 예시</button>
-    <button onclick="openPage('studio')">작업실</button>
-    <button class="nav-cta" onclick="openModule('create')">무료로 시작</button>
-  </nav>
-  <button class="hamb" onclick="toggleHomeMenu()" aria-label="메뉴"><i></i><i></i><i></i></button>
-</header>
-
-<div id="homeMenu" class="mobile-menu" onclick="if(event.target===this)toggleHomeMenu(false)">
-  <div class="mobile-sheet">
-    <button class="m-close" onclick="toggleHomeMenu(false)">×</button>
-    <h3>내말대로</h3><p>원하는 곳으로 바로 이동하세요.</p>
-    <button onclick="toggleHomeMenu(false);goHome()">홈</button>
-    <button onclick="toggleHomeMenu(false);scrollHome('services')">서비스</button>
-    <button onclick="toggleHomeMenu(false);scrollHome('examples')">활용 예시</button>
-    <button onclick="toggleHomeMenu(false);openModule('photo')">이미지 부분수정</button>
-    <button onclick="toggleHomeMenu(false);openPage('restore')">사진 복원</button>
-    <button onclick="toggleHomeMenu(false);openPage('animate')">영상화</button>
-    <button onclick="toggleHomeMenu(false);openPage('studio')">AI 작업실</button>
-    <button class="m-primary" onclick="toggleHomeMenu(false);openModule('create')">무료 요청문 만들기</button>
-  </div>
-</div>
-
-<main id="home" class="page-screen active">
-  <section class="hero-v3">
-    <div>
-      <div class="hero-kicker">원하는 범위만 정확하게</div>
-      <h1>AI가 멋대로 말고,<br><em>내말대로.</em></h1>
-      <p>하고 싶은 말만 적으세요.<br>AI가 알아듣게 정리해드려요.</p>
-      <div class="hero-actions">
-        <button class="hero-primary" onclick="openModule('create')">무료로 시작하기 →</button>
-        <button class="hero-secondary" onclick="scrollHome('examples')">예시 보기</button>
-      </div>
-      <div class="ai-badges"><span>GPT</span><span>Gemini</span><span>Google Flow</span><span>Claude Code</span></div>
-    </div>
-    <div class="hero-demo">
-      <div class="demo-label">내가 한 말</div>
-      <div class="demo-user">“이 문구를 더 정중하게 바꿔줘.”</div>
-      <div class="demo-arrow">↓</div>
-      <div class="demo-label">AI가 알아듣는 요청</div>
-      <div class="demo-output"><b>핵심 의도:</b> 문장 의미는 유지<br><b>톤:</b> 더 정중하고 자연스럽게<br><b>유지:</b> 고유명사 · 숫자 · 핵심 정보</div>
-    </div>
-  </section>
-
-  <section id="services" class="home-section">
-    <div class="section-head">
-      <div><span class="section-label">SERVICE FLOW</span><h2>필요한 만큼만 이용하세요.</h2></div>
-      <p>무료 요청문·이미지 부분수정은 무료로, 사진 복원·영상화는 결과 서비스로 이용할 수 있어요.</p>
-    </div>
-    <div class="swipe-row">
-      <button class="service-card featured" onclick="openModule('create')">
-        <div class="service-top"><span class="service-no">01 · PROMPT</span><span class="free-badge">무료</span></div>
-        <strong>무료 요청문 만들기</strong>
-        <p>하고 싶은 말을 적으면 AI가 알아듣는 작업 지시로 정리합니다.</p>
-        <div class="mini-flow"><div class="before">“케이크 장미만 하늘색으로 바꿔줘.”</div><div class="arr">↓</div><div class="after">장미 색상만 변경 · 모양/배경/문구는 유지 · 전체 재디자인 금지</div></div>
-        <span class="service-link">무료로 만들어보기 →</span>
-      </button>
-      <button class="service-card" onclick="openModule('photo')">
-        <div class="service-top"><span class="service-no">02 · EDIT</span><span class="free-badge">무료</span></div>
-        <strong>이미지 부분수정</strong>
-        <p>원본에서 바꿀 위치를 표시하고, 그 부분만 수정하도록 AI용 요청문을 만듭니다.</p>
-        <div class="service-thumb"><img src="./assets/examples/example-edit.webp?v=nmd9" alt="이미지 부분수정 요청 예시"></div>
-        <span class="service-link">부분수정 요청 만들기 →</span>
-      </button>
-      <button class="service-card" onclick="openPage('restore')">
-        <div class="service-top"><span class="service-no">03 · RESTORE</span><span class="paid-badge">유료</span></div>
-        <strong>사진 복원</strong>
-        <p>옛 사진의 얼굴과 분위기는 유지하고 손상과 흐릿함을 자연스럽게 되살립니다.</p>
-        <div class="service-thumb"><img src="./assets/examples/example-restore.webp?v=nmd9" alt="사진 복원 예시"></div>
-        <span class="service-link">복원 서비스 보기 →</span>
-      </button>
-      <button class="service-card" onclick="openPage('animate')">
-        <div class="service-top"><span class="service-no">04 · ANIMATE</span><span class="paid-badge">유료</span></div>
-        <strong>사진 영상화</strong>
-        <p>복원한 사진에 과하지 않은 표정과 움직임을 더해 짧은 영상으로 만듭니다.</p>
-        <div class="service-thumb"><img src="./assets/examples/example-video.webp?v=nmd9" alt="사진 영상화 예시"></div>
-        <span class="service-link">영상화 보기 →</span>
-      </button>
-    </div>
-  </section>
-
-  <section class="fun-prompts" id="funPrompts">
-    <div class="fun-prompts-head">
-      <div>
-        <span class="section-label">FUN PROMPTS</span>
-        <h2>재미있는 변환, 바로 써보세요.</h2>
-        <p>마음에 드는 예시를 누르면 요청문이 자동으로 채워져요.</p>
-      </div>
-      <button type="button" onclick="openPresetGalleryHome()">전체 프롬프트 보기 →</button>
-    </div>
-    <div class="fun-prompts-grid">
-      <button class="fun-prompt-card" data-kind="watercolor" onclick="applyPresetCard('watercolor')"><div class="fun-prompt-preview"><img src="./assets/examples/hero-before-v3.webp?v=hero-v3-1" alt="수채화풍 변환 예시"></div><strong>수채화풍</strong><small>부드럽고 따뜻하게</small></button>
-      <button class="fun-prompt-card" data-kind="webtoon" onclick="applyPresetCard('webtoon')"><div class="fun-prompt-preview"><img src="./assets/examples/hero-before-v3.webp?v=hero-v3-1" alt="웹툰풍 변환 예시"></div><strong>웹툰풍</strong><small>또렷한 만화 느낌</small></button>
-      <button class="fun-prompt-card" data-kind="clay" onclick="applyPresetCard('clay')"><div class="fun-prompt-preview"><img src="./assets/examples/hero-before-v3.webp?v=hero-v3-1" alt="클레이풍 변환 예시"></div><strong>클레이풍</strong><small>둥글고 귀엽게</small></button>
-      <button class="fun-prompt-card" data-kind="figure" onclick="applyPresetCard('figure-box')"><div class="fun-prompt-preview"><img src="./assets/examples/example-poster.webp?v=nmd9" alt="피규어 박스 변환 예시"></div><strong>피규어 박스</strong><small>장난감 패키지 느낌</small></button>
-      <button class="fun-prompt-card" data-kind="movie" onclick="applyPresetCard('movie-poster')"><div class="fun-prompt-preview"><img src="./assets/examples/example-poster.webp?v=nmd9" alt="영화 포스터 변환 예시"></div><strong>영화 포스터</strong><small>시네마틱하게</small></button>
-      <button class="fun-prompt-card" data-kind="edit" onclick="applyPresetCard('topping-change')"><div class="fun-prompt-preview"><img src="./assets/examples/hero-after-v3.webp?v=hero-v3-1" alt="부분수정 변환 예시"></div><strong>이것만 바꾸기</strong><small>필요한 부분만 변경</small></button>
-    </div>
-    <button class="fun-prompts-foot" type="button" onclick="openPresetGalleryHome()">전체 프롬프트 보기 →</button>
-    <p class="fun-prompts-note">※ 위 이미지는 기능 이해를 돕기 위한 AI 생성 예시입니다. 실제 결과는 입력 이미지, 요청 내용, 사용한 AI에 따라 달라질 수 있습니다. 일부 예시 이미지는 AI로 생성한 가상 인물을 사용했습니다.</p>
-  </section>
-
-  <section class="why-v3">
-    <span class="section-label">WHY NAEMALDAERO</span>
-    <h2>내말대로가 다른 이유</h2>
-    <div class="why-grid">
-      <div class="why-item"><div class="why-icon">◎</div><strong>바꿀 건 이것만</strong><small>요청한 범위만 수정</small></div>
-      <div class="why-item"><div class="why-icon">▣</div><strong>나머지는 그대로</strong><small>얼굴 · 글자 · 배경 보호</small></div>
-      <div class="why-item"><div class="why-icon">◇</div><strong>정확할 건 정확하게</strong><small>실존 제품은 공식 자료 기준</small></div>
-    </div>
-  </section>
-
-  <section id="examples" class="examples">
-    <div class="examples-head">
-      <span class="pill">대표 예시 4가지</span>
-      <h2>예쁘게보다 먼저, <em>원하는 대로.</em></h2>
-      <p>대표 사례는 한 번에 하나씩 보고, 탭으로 빠르게 바꿔볼 수 있어요.</p>
-    </div>
-    <div class="example-tabs" id="exampleTabs">
-      <button class="active" data-key="edit" onclick="showExample('edit',this)">부분 수정</button>
-      <button data-key="accuracy" onclick="showExample('accuracy',this)">제품 정확성</button>
-      <button data-key="restore" onclick="showExample('restore',this)">사진 복원</button>
-      <button data-key="video" onclick="showExample('video',this)">영상화</button>
-    </div>
-    <div class="example-stage">
-      <div class="example-media" id="exampleMedia"><img src="./assets/examples/example-edit.webp?v=nmd9" alt="부분 수정 대표 예시"></div>
-      <div class="example-caption"><strong id="exampleTitle">바꿀 건 이것만.</strong><small id="exampleDesc">선택한 부분만 수정하고 나머지는 그대로.</small></div>
-      <div class="dots" id="exampleDots"><span class="on"></span><span></span><span></span><span></span></div>
-    </div>
-  </section>
-
-  <section class="more-use">
-    <div class="more-head"><h3>이런 것도 내말대로.</h3><small>옆으로 밀어서 더 보기 →</small></div>
-    <div class="more-track">
-      <button class="more-card" onclick="openModule('create')"><img src="./assets/examples/example-poster.webp?v=nmd9" alt="가격만 변경"><strong>가격만 변경</strong><small>기존 디자인은 그대로</small></button>
-      <button class="more-card" onclick="openModule('protect')"><div class="more-preview date">08.23 → 08.30</div><strong>날짜만 변경</strong><small>문구·레이아웃 유지</small></button>
-      <button class="more-card" onclick="openModule('protect')"><div class="more-preview qr"></div><strong>QR 유지</strong><small>인식 요소 재해석 금지</small></button>
-      <button class="more-card" onclick="openModule('protect')"><div class="more-preview remove"></div><strong>사람 제거</strong><small>배경 전체 재생성 금지</small></button>
-      <button class="more-card" onclick="openModule('protect')"><div class="more-preview bg"></div><strong>배경 변경</strong><small>피사체는 그대로</small></button>
-      <button class="more-card" onclick="openModule('create')"><div class="more-preview copy">SALE → OPEN</div><strong>문구 수정</strong><small>지정 문구만 변경</small></button>
-    </div>
-  </section>
-
-  <section class="workshop">
-    <div class="workshop-head">
-      <div><span class="section-label">RESULT WORKSHOP</span><h2>결과물까지 필요하다면 맡겨주세요.</h2><p>사진 복원 · 고화질화 · 사진 영상화</p></div>
-      <button onclick="openPage('studio')">작업실 보기 →</button>
-    </div>
-    <div class="workshop-grid">
-      <div class="work-thumb"><img src="./assets/examples/example-restore.webp?v=nmd9" alt="사진 복원 결과 예시"><span>사진 복원</span></div>
-      <div class="work-thumb"><img src="./assets/examples/example-restore.webp?v=nmd9" alt="사진 고화질화 결과 예시"><span>고화질화</span></div>
-      <div class="work-thumb"><img src="./assets/examples/example-video.webp?v=nmd9" alt="사진 영상화 결과 예시"><span>사진 영상화</span></div>
-    </div>
-  </section>
-
-  <section class="final-cta">
-    <div><h2>원하는 것만 편하게 말하세요.</h2><p>나머지는 내말대로가 정리할게요.</p></div>
-    <button onclick="openModule('create')">무료로 시작하기 →</button>
-  </section>
-
-  <footer class="site-footer">
-    <div class="foot-brand"><strong>내말대로</strong><small>AI가 멋대로 말고, 내말대로.</small></div>
-    <div class="foot-col"><b>서비스</b><button onclick="openModule('create')">무료 요청문</button><button onclick="openModule('photo')">이미지 부분수정</button><button onclick="openPage('restore')">사진 복원</button><button onclick="openPage('animate')">영상화</button></div>
-    <div class="foot-col"><b>안내</b><button onclick="goHome()">서비스 소개</button><button onclick="openPage('tools')">이용 안내</button><button onclick="openPage('studio')">문의하기</button><button type="button">개인정보처리방침</button></div>
-    <div class="copyright">© 2026 내말대로</div>
-  </footer>
-</main>
-
-<section id="page-tools" class="page-screen">
-  <div class="page-back"><button onclick="goBack()">← 뒤로</button></div>
-  <div class="page-hero"><div class="section-kicker">FREE AI TOOLS</div><h1>무료 AI 도구</h1><p>AI에 직접 넣을 요청을 쉽게 만드는 도구들이에요.</p></div>
-  <div class="home-grid">
-    <button class="home-card" onclick="openModule('create')"><div class="icon">✦</div><strong>이미지 프롬프트 만들기</strong><span>짧게 적어도 사용할 AI에 맞춰 요청을 완성해요.</span></button>
-    <button class="home-card" onclick="openModule('photo')"><div class="icon">▧</div><strong>사진에서 이것만 수정</strong><span>바꿀 곳을 표시하고 나머지는 그대로 유지하도록 요청해요.</span></button>
-    <button class="home-card" onclick="openModule('similar')"><div class="icon">◈</div><strong>이 이미지 느낌으로</strong><span>참고 이미지의 분위기를 새 이미지에 활용해요.</span></button>
-    <button class="home-card" onclick="openModule('recover')"><div class="icon">↺</div><strong>AI 이미지가 이상해요</strong><span>처음 원본에서 다시 시도하는 복구 요청을 만들어요.</span></button>
-    <button class="home-card" onclick="openModule('video')"><div class="icon">▶</div><strong>사진 → 영상 프롬프트</strong><span>움직임과 고정할 부분을 나눠 정리해요.</span></button>
-    <button class="home-card" onclick="openModule('protect')"><div class="icon">▣</div><strong>원본 안 바뀌게 요청</strong><span>바꾸면 안 되는 요소를 빠르게 추가해요.</span></button>
-  </div>
+<a class="skip-link" href="#mainContent">본문 바로가기</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="#/home" aria-label="내말대로 홈"><strong>내말대로</strong></a><span class="brand-caption">평소 말 그대로, AI 요청으로</span><nav aria-label="보조 메뉴"><a href="#/saved">저장한 요청</a><a href="#/help">이용 안내</a></nav></div></header>
+<nav class="tool-nav" aria-label="이미지 작업 도구"><div><a href="#/create" data-route="create"><span aria-hidden="true">＋</span> 이미지 제작</a><a href="#/photo" data-route="photo"><span aria-hidden="true">⌖</span> 부분수정</a><a href="#/style" data-route="style"><span aria-hidden="true">◧</span> 화풍 만들기</a></div></nav>
+<main id="mainContent">
+<section id="home" class="page-screen active">
+<div class="home-intro"><span class="eyebrow">프롬프트는 몰라도 괜찮아요</span><h1 tabindex="-1">AI가 멋대로 말고,<br><em>내말대로.</em></h1><p>하고 싶은 말을 <b>AI가 오해하기 어려운 요청문</b>으로 바꿔드려요.</p></div>
+<form id="homeForm" class="home-composer"><label for="homeInput">하고 싶은 걸 편하게 적어보세요.</label><textarea id="homeInput" maxlength="6000" placeholder="갤럭시 S26 행사 포스터 만들고 싶어. 천 원 강조해줘." rows="3" required></textarea><div class="composer-bottom"><span>새 이미지 만들기부터 시작해요</span><button class="primary" type="submit">내 말 정리하기 <span aria-hidden="true">→</span></button></div></form>
+<div class="quick-examples"><span>이렇게 시작해보세요</span><button data-example="poster">카페 신메뉴 포스터</button><button data-example="product">제품 행사 안내</button><button data-example="sns">인스타 이벤트</button></div>
+<div class="home-tool-links"><a href="#/photo"><span class="tool-symbol" aria-hidden="true">⌖</span><div><h2>사진에서 이것만 바꾸기</h2><p>위치를 표시하고 “안경만 추가해줘.”</p></div><span aria-hidden="true">↗</span></a><a href="#/style"><span class="tool-symbol style-symbol" aria-hidden="true">◧</span><div><h2>내 사진, 다른 느낌으로</h2><p>포토부스 · 피규어 · 내 스티커 만들기</p></div><span aria-hidden="true">↗</span></a></div>
+<div class="home-footnote"><span>회원가입 없이 · 요청문 만들기 무료</span><span>완성된 요청문은 ChatGPT·Gemini 등에서 사용해요.</span></div>
+<div id="recentHome" class="recent-home" hidden></div>
 </section>
-
-<section id="page-studio" class="page-screen">
-  <div class="page-back"><button onclick="goBack()">← 뒤로</button></div>
-  <div class="page-hero"><div class="section-kicker">AI STUDIO</div><h1>AI 작업실</h1><p>프롬프트가 아니라 실제 결과가 필요할 때 이용하는 유료 서비스 영역이에요.</p></div>
-  <div class="studio-grid">
-    <div class="studio-card" onclick="openPage('restore')"><div class="studio-icon">▧</div><h3>오래된 사진 복원</h3><p>흐릿함·스크래치·색바램을 복원하고 고화질 결과를 받는 작업.</p><span class="price-tag">유료 서비스</span><span class="coming">준비 중</span></div>
-    <div class="studio-card" onclick="openPage('upscale')"><div class="studio-icon">⌕</div><h3>사진 고화질화</h3><p>작거나 흐린 사진을 업스케일하고 디테일을 개선하는 작업.</p><span class="price-tag">유료 서비스</span><span class="coming">준비 중</span></div>
-    <div class="studio-card" onclick="openPage('animate')"><div class="studio-icon">▶</div><h3>복원 사진 영상화</h3><p>복원된 인물 사진을 자연스럽게 움직이는 짧은 영상으로 만드는 작업.</p><span class="price-tag">유료 서비스</span><span class="coming">준비 중</span></div>
-  </div>
-</section>
-
-<section id="page-restore" class="page-screen detail-shell">
-  <div class="page-back"><button onclick="goBack()">← AI 작업실</button></div>
-  <div class="detail-callout"><h2>오래된 사진 복원</h2><p>사진을 업로드하면 복원 미리보기를 만들고, 전후 비교 후 고화질 결과를 받는 유료 서비스로 연결할 예정이에요.</p></div>
-  <div class="card"><h2>예정 흐름</h2><div class="desc">사진 업로드 → 복원 미리보기 → 전/후 비교 → 결제 → 고화질 결과 받기</div><button class="primary" style="width:100%" disabled>준비 중</button></div>
-</section>
-
-<section id="page-upscale" class="page-screen detail-shell">
-  <div class="page-back"><button onclick="goBack()">← AI 작업실</button></div>
-  <div class="detail-callout"><h2>사진 고화질화</h2><p>작거나 흐린 사진을 선명하게 개선하고 더 큰 해상도로 받을 수 있는 서비스로 준비할 예정이에요.</p></div>
-  <div class="card"><h2>예정 흐름</h2><div class="desc">사진 업로드 → 품질 분석 → 고화질 미리보기 → 결제 → 결과 받기</div><button class="primary" style="width:100%" disabled>준비 중</button></div>
-</section>
-
-<section id="page-animate" class="page-screen detail-shell">
-  <div class="page-back"><button onclick="goBack()">← AI 작업실</button></div>
-  <div class="detail-callout"><h2>복원 사진 영상화</h2><p>복원된 인물 사진을 짧고 자연스럽게 움직이는 영상으로 만드는 유료 서비스로 준비할 예정이에요.</p></div>
-  <div class="card"><h2>예정 흐름</h2><div class="desc">복원 사진 선택 → 움직임 선택 → 미리보기 → 결제 → 전체 영상 받기</div><button class="primary" style="width:100%" disabled>준비 중</button></div>
-</section>
-
 <section id="module-create" class="module">
-  <div class="module-head"><button class="back" onclick="goBack()">← 뒤로</button><div><div class="module-title">이미지 프롬프트 만들기</div><div class="module-sub">짧게 적어도 괜찮아요. 선택한 조건으로 자동 보완해드려요.</div></div></div>
-  <div class="card">
-    <h2>원하는 걸 편하게 적어주세요.</h2>
-    <div class="desc">짧게, 반말로, 생각나는 대로 적어도 괜찮아요. 작업 설명과 실제 요청은 내말대로가 정리해드려요.</div>
-    <textarea id="createCore" class="wide textarea" placeholder="예) 갤럭시 S26 행사 이미지 만들고 싶어&#10;단골 1400명 기념이고 기계가격 1,000원 강조&#10;매장 앞에 붙일 거라 눈에 잘 띄고 고급스럽게"></textarea>
-    <div class="field create-example-field">
-      <div class="label">어떻게 적을지 막막하면 예시부터 눌러보세요.</div>
-      <div class="choice create-example-choices">
-        <button type="button" onclick="fillCreateExample('product')">제품 홍보 예시</button>
-        <button type="button" onclick="fillCreateExample('poster')">포스터 예시</button>
-        <button type="button" onclick="fillCreateExample('sns')">SNS 이미지 예시</button>
-      </div>
-      <div class="hint">예시는 입력칸에만 채워져요. 그대로 써도 되고 내 상황에 맞게 대충 고쳐도 괜찮아요.</div>
-    </div>
-    <div class="field"><div class="label">어디에 쓸 건가요?</div><div class="choice" id="useChoices"><button class="active" data-v="SNS">SNS</button><button data-v="포스터">포스터</button><button data-v="프로필">프로필</button><button data-v="제품">제품</button><button data-v="앱 UI">앱 UI</button></div></div>
-    <div class="field"><div class="label">비율 · 출력 규격</div><div class="choice" id="ratioChoices"><button class="active" data-v="세로 9:16">세로 9:16</button><button data-v="1:1">1:1</button><button data-v="가로 16:9">가로 16:9</button><button data-v="자동">자동</button><button data-v="__custom_ratio__">직접 입력</button></div><input id="customRatio" class="wide mini-input" placeholder="예) A1 / A1 가로 / 594×841mm / 1080×1920px / 4:5"></div>
-    <div class="field"><div class="label">분위기</div><div class="choice" id="moodChoices"><button class="active" data-v="깔끔하고 세련된">깔끔</button><button data-v="감성적인">감성</button><button data-v="귀여운">귀여움</button><button data-v="고급스러운">고급</button><button data-v="자연스러운">자연스러움</button><button data-v="__custom_mood__">직접 입력</button></div><input id="customMood" class="wide mini-input" placeholder="예) 애플 광고처럼 미니멀하고 차가운 느낌"></div>
-    <div class="field"><div class="label">이미지 안 글자는?</div><div class="choice" id="textChoices"><button class="active" data-v="임의 글자 금지">임의 글자 금지</button><button data-v="지정 문구만">지정 문구만</button><button data-v="글자 없음">글자 없음</button></div></div>
-    <div class="field"><div class="label">결과 이미지는 어떤 모습으로 만들까요?</div><div class="choice" id="outputChoices"><button class="active" data-v="design">디자인만</button><button data-v="mockup">실제 사용 모습</button><button data-v="auto">AI가 판단</button></div><div class="hint">포스터·VMD 자체가 필요하면 디자인만, 실제 적용 모습을 보고 싶다면 실제 사용 모습을 선택하세요.</div></div>
-    <div class="field"><div class="label">정확한 실존 제품·모델이 들어가나요?</div><div class="choice" id="accuracyChoices"><button class="active" data-v="auto">자동 판단</button><button data-v="exact">네, 정확해야 해요</button><button data-v="similar">비슷해도 괜찮아요</button></div><div class="hint">아이폰·갤럭시·자동차·가전처럼 실제 모델 외형이 중요하면 공식 자료 확인 지시를 자동으로 넣어요.</div></div>
-    <div class="field"><div class="label">어느 AI로 만들 건가요?</div><div class="choice" id="aiChoices"><button class="active" data-v="GPT">GPT</button><button data-v="Gemini">Gemini</button><button data-v="Google Flow">Google Flow</button><button data-v="Claude Code">Claude Code</button></div></div>
-    <div class="field preset-gallery-field">
-      <div class="label">요즘 많이 쓰는 변환</div>
-      <div class="hint">막막하면 하나 눌러보세요. 예시가 바로 채워져요.</div>
-      <div class="preset-filter" id="presetFilter">
-        <button type="button" class="active" data-preset-filter="all">전체</button>
-        <button type="button" data-preset-filter="style">화풍 변환</button>
-        <button type="button" data-preset-filter="fun">재미 변환</button>
-        <button type="button" data-preset-filter="practical">실전 수정</button>
-      </div>
-      <div class="preset-grid" id="presetGrid"></div>
-      <button type="button" class="preset-more" id="presetMoreBtn">예시 더 보기</button>
-    </div>
-    <div id="aiTip" class="notice">GPT용: 핵심 목적·정확성·구성 조건을 분명하게 하되 필요 이상으로 장황하지 않게 만들어요.</div>
-    <div class="actions" style="margin-top:13px"><button class="primary" onclick="makeCreatePrompt()">AI 맞춤 이미지 요청 만들기</button></div>
-    <div id="createResult" class="result"><textarea id="createOutput" readonly></textarea><div class="result-actions"><button class="secondary" onclick="copyText('createOutput')">요청 복사</button><button id="openSelectedAiBtn" class="primary" onclick="openSelectedAI()">GPT 열기</button></div></div>
-  </div>
+<div class="module-head"><span class="eyebrow">새 이미지를 만들고 싶을 때</span><h1 tabindex="-1">이미지 제작</h1><p>무엇을 만들지 적고, 이미지에 들어갈 글자만 확인하세요.</p></div>
+<div class="work-layout"><form id="createForm" class="card input-card">
+<label class="large-label" for="createCore">어떤 이미지를 만들까요?</label><textarea id="createCore" class="wide textarea" maxlength="6000" required placeholder="카페 여름 신메뉴 포스터야. 망고빙수 8,900원을 크게 보여줘."></textarea>
+<div class="quick-examples"><button type="button" data-example="poster">카페 포스터</button><button type="button" data-example="product">제품 행사</button><button type="button" data-example="sns">SNS 이벤트</button></div>
+<div class="copy-review"><div class="field-title"><label for="createVisibleText">이미지에 넣을 글자</label><button type="button" class="text-button" id="suggestCopy">내 말에서 찾아보기</button></div><p id="copyReviewHint" class="hint">이미지에 그대로 보일 문구만 적으세요. 비워두면 글자를 넣지 않아요.</p><textarea id="createVisibleText" maxlength="2000" rows="5" placeholder="망고빙수&#10;8,900원"></textarea><p id="contextSummary" class="context-summary"></p></div>
+<details class="advanced"><summary>크기·분위기·제품 정확성 <span>필요할 때만</span></summary>
+<div class="options-grid">
+<div class="field"><label for="createUse">어디에 쓰나요?</label><select id="createUse"><option value="">내 말에서 판단</option>포스터</option><option>SNS</option><option>유튜브 썸네일</option><option>프로필</option><option>제품</option><option>앱 UI</option></select></div>
+<div class="field"><label for="createRatio">비율 · 출력 규격</label><select id="createRatio"><option value="자동">내용에 맞게</option value="1:1">정사각형 1:1</option><option value="4:5">세로 4:5</option><option value="9:16">세로 9:16</option><option value="16:9">가로 16:9</option><option value="custom">직접 입력</option></select><input id="customRatio" hidden maxlength="80" placeholder="예: A1 가로 / 1080×1920px" aria-label="직접 입력한 출력 규격"></div>
+<div class="field"><label for="createMood">어떤 분위기인가요?</label><input id="createMood" maxlength="160" placeholder="내 말에 맞게 · 예: 밝고 깔끔하게"></div>
+<div class="field"><label for="createOutputType">결과 모습</label><select id="createOutputType"><option value="design">디자인 자체</option><option value="mockup">실제 사용하는 모습 (목업)</option></select></div>
+<div class="field full"><label for="createAccuracy">제품 모양 정확하게</label><select id="createAccuracy"><option value="auto">제품명이 있으면 자동 보호</option><option value="exact">꼭 정확해야 해요</option><option value="similar">비슷한 느낌이면 괜찮아요</option></select><label class="check-label"><input id="createReference" type="checkbox">정확한 제품 사진을 AI에 함께 첨부할게요</label><p class="hint">제품 사진은 사용할 AI에 직접 첨부하세요. 검색할 수 없어도 다른 모델로 대체하지 않도록 요청해요.</p></div>
+</div></details>
+<div class="ai-settings"><div class="field"><label>어디서 사용할까요?</label><div class="choice" id="aiChoices" aria-label="사용할 AI"><button class="active" data-v="GPT" type="button">ChatGPT</button><button data-v="Gemini" type="button">Gemini</button><button data-v="Google Flow" type="button">Google Flow</button><button data-v="other" type="button">기타 AI</button></div></div><div class="field"><label for="createTier">사용 환경</label><select id="createTier"><option value="unknown">잘 모르겠어요</option><option value="free">무료로 사용 중</option><option value="paid">유료 기능 사용 가능</option></select></div><p id="createEnvironment" class="hint environment"></p></div>
+<p id="createError" class="inline-error" role="alert"></p><button class="primary generate" type="submit">AI 요청문 만들기 →</button>
+</form><aside class="result-column"><div class="result-empty" id="createEmpty"><span aria-hidden="true">↳</span><h2>내 말이 작업 지시가 되는 곳</h2><p>만들 내용과 표시할 글자를 구분하고,<br>정확해야 할 정보까지 정리해드려요.</p><div class="mini-translation"><small>“매장 앞에 붙일 포스터야”</small><p>사용 상황으로 분류<br><b>이미지 글자로 넣지 않기</b></p></div></div><div id="createResult" class="result" hidden>
+<div class="result-heading"><span class="eyebrow">AI에 전달할 요청</span><h2 tabindex="-1">이렇게 정리했어요</h2></div>
+<p id="createResultSummary" class="result-summary"></p><ul id="createWarnings" class="warnings"></ul>
+<p class="handoff" id="createHandoff">요청문을 복사한 뒤 AI에 붙여넣으세요.</p>
+<label class="sr-only" for="createOutput">완성된 요청문</label><textarea id="createOutput" class="prompt-output" readonly></textarea>
+<div class="result-actions"><button class="primary" onclick="copyText('createOutput')">요청문 복사</button><a id="createOpenAiBtn" class="secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a><button class="quiet" onclick="saveResult('create')">저장하기</button></div>
+<details class="result-help"><summary>기능이 없거나 결과가 달라졌나요?</summary><p>이미지 기능을 쓸 수 없으면 아래 대안 요청문으로 작업 내용을 정리해두세요. 한도나 기능 제한을 해제하는 요청문은 아닙니다.</p><button class="secondary" onclick="copyFallback('create')">기능이 없을 때 요청 복사</button><p>얼굴이나 배경까지 달라졌다면 <b>처음 원본</b>을 다시 첨부하고 재시도하세요.</p><button class="secondary" onclick="copyRetry('create')">원본부터 다시 요청 복사</button></details></div></aside></div>
 </section>
-
 <section id="module-photo" class="module">
-  <div class="module-head"><button class="back" onclick="goBack()">← 뒤로</button><div><div class="module-title">사진에서 이것만 수정</div><div class="module-sub">원본은 그대로 두고, 수정 위치는 전체화면에서 편하게 표시해요.</div></div></div>
+  <div class="module-head"><span class="eyebrow">기존 이미지에서 딱 이것만</span><h1 tabindex="-1">부분수정</h1><p>바꿀 곳을 표시하세요. 나머지는 유지하도록 정리할게요.</p></div>
   <div class="photo-tool">
-    <div class="photo-stepbar"><span>1 원본 업로드</span><span>2 수정 위치 표시</span><span>3 수정 내용 입력</span><span>4 요청문 생성</span></div>
+    <div class="photo-stepbar" aria-label="부분수정 순서"><span>1 원본 업로드</span><span>2 수정 위치 표시</span><span>3 수정 내용 입력</span><span>4 요청문 생성</span></div>
 
     <div class="photo-card">
       <h2>1. 원본 이미지를 올려주세요</h2>
       <p>원본 파일은 수정하거나 압축하지 않습니다. 편집 화면에서는 보기 좋게 맞춰 보여주고, 가이드 이미지는 원본 픽셀 크기로 따로 만듭니다.</p>
       <div class="photo-upload">
         <label for="photoInput">사진 선택</label>
-        <input id="photoInput" type="file" accept="image/*" onchange="loadPhotoFile(event)">
+        <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="loadPhotoFile(event)">
         <span class="photo-file-name" id="photoFileName">선택된 사진 없음</span>
       </div>
       <div class="photo-empty" id="photoEmpty">사진을 선택한 뒤 <b>수정 위치 표시하기</b>를 눌러 전체화면에서 표시할 수 있어요.</div>
@@ -322,34 +99,59 @@
       <div class="field">
         <div class="label">어느 AI에서 사용할까요?</div>
         <div class="choice" id="photoAiChoices">
-          <button class="active" data-v="GPT">GPT</button>
+          <button class="active" data-v="GPT">ChatGPT</button>
           <button data-v="Gemini">Gemini</button>
           <button data-v="Google Flow">Google Flow</button>
-          <button data-v="Claude Code">Claude Code</button>
+          <button data-v="other">기타 AI</button>
         </div>
       </div>
 
-      <div class="photo-ai-note">
+      <div class="field"><label for="photoTier">사용 환경</label><select id="photoTier"><option value="unknown">잘 모르겠어요</option><option value="free">무료로 사용 중</option><option value="paid">유료 기능 사용 가능</option></select><p id="photoEnvironment" class="hint"></p></div><div class="photo-ai-note">
         <b>AI에 넣을 순서</b><br>
         ① 표시 없는 원본 이미지 → ② 빨간 표시가 있는 가이드 이미지 → ③ 아래에서 만든 요청문
       </div>
 
-      <div class="actions" style="margin-top:13px">
+      <p class="inline-error" id="photoError" role="alert"></p><div class="actions" style="margin-top:13px">
         <button class="primary" onclick="makePhotoPrompt()">부분수정 요청 만들기</button>
       </div>
 
-      <div id="photoResult" class="result">
-        <textarea id="photoOutput" readonly></textarea>
-        <div class="result-actions">
-          <button class="secondary" onclick="copyText('photoOutput')">요청 복사</button>
-          <button class="secondary" onclick="downloadPhotoGuide()">가이드 이미지 저장</button>
-          <button id="photoOpenAiBtn" class="primary" onclick="openPhotoAI()">GPT 열기</button>
-        </div>
-      </div>
-    </div>
-  </div>
+<div id="photoResult" class="result" hidden>
+<div class="result-heading"><span class="eyebrow">AI에 전달할 요청</span><h2 tabindex="-1">이렇게 정리했어요</h2></div>
+<p id="photoResultSummary" class="result-summary"></p><ul id="photoWarnings" class="warnings"></ul>
+<p class="handoff" id="photoHandoff">요청문을 복사한 뒤 AI에 붙여넣으세요.</p>
+<label class="sr-only" for="photoOutput">완성된 요청문</label><textarea id="photoOutput" class="prompt-output" readonly></textarea>
+<div class="result-actions"><button class="primary" onclick="copyText('photoOutput')">요청문 복사</button><a id="photoOpenAiBtn" class="secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a><button class="quiet" onclick="saveResult('photo')">저장하기</button><button class="secondary" onclick="downloadPhotoGuide()">가이드 이미지 저장</button></div>
+<details class="result-help"><summary>기능이 없거나 결과가 달라졌나요?</summary><p>이미지 기능을 쓸 수 없으면 아래 대안 요청문으로 작업 내용을 정리해두세요. 한도나 기능 제한을 해제하는 요청문은 아닙니다.</p><button class="secondary" onclick="copyFallback('photo')">기능이 없을 때 요청 복사</button><p>얼굴이나 배경까지 달라졌다면 <b>처음 원본</b>을 다시 첨부하고 재시도하세요.</p><button class="secondary" onclick="copyRetry('photo')">원본부터 다시 요청 복사</button></details></div>
 
-  <div class="photo-full-editor" id="photoFullEditor" aria-hidden="true">
+</div></div></section>
+<section id="module-style" class="module">
+<div class="module-head"><span class="eyebrow">같은 나, 새로운 느낌</span><h1 tabindex="-1">화풍 만들기</h1><p>사진 한 장으로 해보고 싶은 변화를 골라보세요.</p></div>
+<div class="style-catalog" id="styleCatalog" aria-label="사진 변환 선택"></div>
+<div class="work-layout style-work"><form id="styleForm" class="card input-card"><div class="selected-style"><span class="eyebrow">선택한 변환</span><h2 id="styleTitle"></h2><p id="styleDescription"></p></div>
+<div class="style-upload"><label for="styleInput">1. 바꿀 사진 선택</label><input id="styleInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="hint">여기서는 미리보기만 해요. 요청문과 함께 같은 사진을 AI에도 첨부해주세요.</p><img id="stylePreview" hidden alt="선택한 원본 사진 미리보기"><p id="styleFileName" class="hint"></p></div>
+<div class="change-summary"><p><b>바꿀 것</b><span id="styleChanges"></span></p><p><b>지킬 것</b><span id="styleKeeps"></span></p></div>
+<label for="styleCore">2. 원하는 점이 더 있나요? <small>선택</small></label><textarea id="styleCore" rows="3" maxlength="3000" placeholder="예: 연보라색 프레임으로, 머리 모양은 그대로"></textarea>
+<details class="advanced"><summary>넣고 싶은 글자 <span>기본은 글자 없이</span></summary><label for="styleVisibleText">이 글자만 넣어주세요</label><textarea id="styleVisibleText" maxlength="600" rows="2" placeholder="예: MY WEEKEND"></textarea></details>
+<div class="ai-settings"><div class="field"><label>어디서 사용할까요?</label><div class="choice" id="styleAiChoices" aria-label="사용할 AI"><button class="active" data-v="GPT" type="button">ChatGPT</button><button data-v="Gemini" type="button">Gemini</button><button data-v="Google Flow" type="button">Google Flow</button><button data-v="other" type="button">기타 AI</button></div></div><div class="field"><label for="styleTier">사용 환경</label><select id="styleTier"><option value="unknown">잘 모르겠어요</option><option value="free">무료로 사용 중</option><option value="paid">유료 기능 사용 가능</option></select></div><p id="styleEnvironment" class="hint environment"></p></div><p id="styleError" class="inline-error" role="alert"></p><button class="primary generate" type="submit">사진 변환 요청문 만들기 →</button>
+</form><aside class="result-column"><div class="result-empty" id="styleEmpty"><span aria-hidden="true">◧</span><h2>얼굴 특징은 알아볼 수 있게</h2><p>무엇이 달라지고 무엇이 유지될지<br>선택한 변환에 맞게 정리해요.</p></div><div id="styleResult" class="result" hidden>
+<div class="result-heading"><span class="eyebrow">AI에 전달할 요청</span><h2 tabindex="-1">이렇게 정리했어요</h2></div>
+<p id="styleResultSummary" class="result-summary"></p><ul id="styleWarnings" class="warnings"></ul>
+<p class="handoff" id="styleHandoff">요청문을 복사한 뒤 AI에 붙여넣으세요.</p>
+<label class="sr-only" for="styleOutput">완성된 요청문</label><textarea id="styleOutput" class="prompt-output" readonly></textarea>
+<div class="result-actions"><button class="primary" onclick="copyText('styleOutput')">요청문 복사</button><a id="styleOpenAiBtn" class="secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a><button class="quiet" onclick="saveResult('style')">저장하기</button></div>
+<details class="result-help"><summary>기능이 없거나 결과가 달라졌나요?</summary><p>이미지 기능을 쓸 수 없으면 아래 대안 요청문으로 작업 내용을 정리해두세요. 한도나 기능 제한을 해제하는 요청문은 아닙니다.</p><button class="secondary" onclick="copyFallback('style')">기능이 없을 때 요청 복사</button><p>얼굴이나 배경까지 달라졌다면 <b>처음 원본</b>을 다시 첨부하고 재시도하세요.</p><button class="secondary" onclick="copyRetry('style')">원본부터 다시 요청 복사</button></details></div></aside></div>
+</section>
+<section id="page-saved" class="page-screen"><div class="module-head"><span class="eyebrow">다음 작업은 더 빠르게</span><h1 tabindex="-1">저장한 요청</h1><p>이 브라우저에만 보관돼요. 사진은 저장하지 않아요.</p></div><div id="savedList" class="saved-list"></div></section>
+<section id="page-help" class="page-screen"><div class="module-head"><span class="eyebrow">필요한 것만 알려드려요</span><h1 tabindex="-1">이용 안내</h1><p>내말대로에서 요청문을 만들고, 원하는 AI에서 이미지를 완성하세요.</p></div><div class="help-list">
+<details open><summary>어떻게 사용하나요?</summary><ol><li>새 이미지, 부분수정, 화풍 중 할 일을 고르세요.</li><li>하고 싶은 말을 적고 요청문을 만드세요.</li><li>요청문을 복사해 사용할 AI에 붙여넣으세요. 부분수정은 표시 없는 원본과 위치 가이드도 함께 첨부하세요.</li></ol><p>AI 열기 버튼은 새 탭을 엽니다. 요청문이나 사진을 자동 전송하지 않아요.</p></details>
+<details><summary>무료 계정도 쓸 수 있나요?</summary><p>내말대로의 요청문·위치 가이드 생성은 무료입니다. ChatGPT·Gemini 등 외부 AI는 별도 계정과 사용 한도가 있어요. “잘 모르겠어요”를 선택하면 특정 유료 모델이나 검색 기능을 전제로 하지 않습니다. 유료를 선택해도 모든 기능이 있다고 가정하지 않아요.</p><p>Flow는 이미지 모드, 출력 개수, 사용 가능한 모델과 크레딧을 서비스에서 확인해주세요. 기타 AI는 이미지 생성·편집을 지원하는 곳에서 사용하세요.</p><p>이미지 기능이 없으면 결과 아래의 대안 요청문으로 작업 지시를 정리해둘 수 있어요.</p><p>공식 안내 확인: 2026.09.08 · 계정·연령·지역·한도에 따라 달라질 수 있어요.</p><div class="source-links"><a href="https://help.openai.com/en/articles/8932459-creating-images-in-chatgpt" target="_blank" rel="noopener noreferrer">ChatGPT 이미지 안내 ↗</a><a href="https://support.google.com/gemini/answer/14286560?hl=ko" target="_blank" rel="noopener noreferrer">Gemini 이미지 안내 ↗</a><a href="https://support.google.com/flow/answer/16729550?hl=ko" target="_blank" rel="noopener noreferrer">Flow 이미지 안내 ↗</a></div></details>
+<details><summary>글자·가격·제품 모양을 정확하게 만들려면?</summary><p>“이미지에 넣을 글자”에서 문구를 확인하세요. 가격과 적용 조건을 함께 남기고, 없는 혜택·날짜는 만들지 않도록 요청합니다. 제품 외형이 중요하면 제조사의 정확한 제품 사진을 AI에 함께 첨부하세요. 로고나 QR, 작은 글자는 결과에서 반드시 직접 확인하고 필요하면 원본 파일로 합성하세요.</p></details>
+<details><summary>부분수정했는데 얼굴이나 배경도 달라졌어요.</summary><p>요청문과 위치 가이드는 AI가 수정 범위를 이해하게 돕습니다. AI 편집 결과의 픽셀 단위 보존까지 보장하지는 않습니다. 결과가 달라졌다면 처음 원본부터 다시 시도하고, 엄밀한 보존이 필요하면 선택 영역을 지원하는 편집 도구에서 마무리하세요.</p></details>
+<details><summary>사진과 입력 내용은 어디에 보관되나요?</summary><p>사진 미리보기와 위치 가이드는 이 기기 브라우저에서 처리하며 내말대로 서버나 외부 AI로 업로드하지 않습니다. 새로고침하면 사진과 작업 중 입력은 사라집니다. “저장하기”를 누른 요청문만 브라우저에 저장하며 목록에서 개별 삭제할 수 있습니다. 공용 기기에서는 저장을 피해주세요. GitHub Pages 호스팅 접속 기록과 외부 AI에 직접 전달한 정보는 각 서비스 정책을 따릅니다.</p></details>
+<details><summary>사진 복원·고화질화·영상화도 되나요?</summary><p>현재 제공 중인 기능은 이미지 제작·부분수정·화풍 변환의 요청문과 위치 가이드 만들기입니다. 사진 복원·고화질화·영상화 결과 서비스는 준비 중이며 결제나 작업 접수를 받지 않습니다.</p></details>
+</div></section>
+</main>
+  <div class="photo-full-editor" id="photoFullEditor" aria-hidden="true" role="dialog" aria-modal="true" aria-label="수정 위치 표시">
     <div class="photo-editor-top">
       <button onclick="cancelPhotoEditor()">취소</button>
       <strong>수정 위치 표시</strong>
@@ -377,31 +179,8 @@
       <button class="photo-editor-confirm" id="photoEditorConfirm" onclick="confirmPhotoEditor()" disabled>이 위치로 확인</button>
     </div>
   </div>
-</section>
 
-<section id="module-similar" class="module">
-  <div class="module-head"><button class="back" onclick="goBack()">← 뒤로</button><div><div class="module-title">이 이미지 느낌으로</div><div class="module-sub">참고 이미지의 톤을 새 이미지에 활용하는 요청을 만들어요.</div></div></div>
-  <div class="card"><h2>무엇을 새로 만들까요?</h2><div class="desc">참고 이미지는 AI에 같이 첨부하고, 여기에는 새로 만들 내용을 적어주세요.</div><textarea id="similarCore" class="wide textarea" placeholder="예) 같은 감성으로 봄 세일 포스터를 만들고 싶어요"></textarea><div class="field"><div class="label">참고할 느낌</div><div class="choice multi" id="similarKeep"><button data-v="색감">색감</button><button data-v="화풍">화풍</button><button data-v="구도">구도</button><button data-v="조명">조명</button><button data-v="질감">질감</button></div></div><div class="actions" style="margin-top:14px"><button class="primary" onclick="makeSimplePrompt('similar')">요청 만들기</button></div><div id="similarResult" class="result"><textarea id="similarOutput" readonly></textarea><div class="result-actions"><button class="secondary" onclick="copyText('similarOutput')">복사</button></div></div></div>
-</section>
-
-<section id="module-recover" class="module">
-  <div class="module-head"><button class="back" onclick="goBack()">← 뒤로</button><div><div class="module-title">AI 이미지가 이상해요</div><div class="module-sub">처음 원본에서 다시 시도하도록 복구용 요청을 만들어요.</div></div></div>
-  <div class="card"><h2>무엇이 이상했나요?</h2><div class="choice multi" id="recoverProblems"><button data-v="전체 이미지가 바뀜">전체 이미지가 바뀜</button><button data-v="얼굴이 바뀜">얼굴이 바뀜</button><button data-v="글자가 깨짐">글자가 깨짐</button><button data-v="로고가 변형됨">로고가 변형됨</button><button data-v="배경이 바뀜">배경이 바뀜</button><button data-v="구도가 바뀜">구도가 바뀜</button><button data-v="색감·스타일이 바뀜">색감·스타일이 바뀜</button><button data-v="요청한 수정이 안 됨">요청한 수정이 안 됨</button><button data-v="이상한 물체가 추가됨">이상한 물체가 추가됨</button><button data-v="비율이 바뀜">비율이 바뀜</button></div><div class="field"><div class="label">원래 하려던 수정</div><textarea id="recoverCore" class="wide textarea"></textarea></div><div class="actions" style="margin-top:14px"><button class="primary" onclick="makeSimplePrompt('recover')">복구 요청 만들기</button></div><div id="recoverResult" class="result"><textarea id="recoverOutput" readonly></textarea><div class="result-actions"><button class="secondary" onclick="copyText('recoverOutput')">복사</button></div></div></div>
-</section>
-
-<section id="module-video" class="module">
-  <div class="module-head"><button class="back" onclick="goBack()">← 뒤로</button><div><div class="module-title">사진 → 영상 프롬프트</div><div class="module-sub">원본을 망가뜨리지 않게 움직임만 정리해요.</div></div></div>
-  <div class="card"><h2>어떻게 움직였으면 하나요?</h2><div class="choice multi" id="videoMove"><button data-v="아주 미세한 자연스러운 움직임">미세 움직임</button><button data-v="천천히 줌인">천천히 줌인</button><button data-v="천천히 좌우 패닝">좌우 패닝</button><button data-v="천천히 회전">회전</button><button data-v="자연스러운 표정 변화">표정</button><button data-v="머리카락·옷이 살짝 움직임">머리/옷</button></div><div class="field"><div class="label">바꾸면 안 되는 것</div><div class="choice multi" id="videoKeep"><button data-v="얼굴">얼굴</button><button data-v="글자">글자</button><button data-v="로고">로고</button><button data-v="제품 형태">제품 형태</button><button data-v="배경과 배치">배경/배치</button><button data-v="색감과 조명">색감/조명</button></div></div><div class="actions" style="margin-top:14px"><button class="primary" onclick="makeSimplePrompt('video')">영상 요청 만들기</button></div><div id="videoResult" class="result"><textarea id="videoOutput" readonly></textarea><div class="result-actions"><button class="secondary" onclick="copyText('videoOutput')">복사</button></div></div></div>
-</section>
-
-<section id="module-protect" class="module">
-  <div class="module-head"><button class="back" onclick="goBack()">← 뒤로</button><div><div class="module-title">원본 안 바뀌게 요청</div><div class="module-sub">원본에서 반드시 유지할 것들을 요청에 추가해요.</div></div></div>
-  <div class="card"><h2>실제로 원하는 수정은?</h2><textarea id="protectCore" class="wide textarea" placeholder="예) 테이블 위 컵만 지워주세요"></textarea><div class="field"><div class="label">절대 바꾸면 안 되는 것</div><div class="choice multi" id="protectKeep"><button data-v="인물 얼굴">얼굴</button><button data-v="글자와 숫자">글자/숫자</button><button data-v="로고와 QR">로고/QR</button><button data-v="배경">배경</button><button data-v="구도와 크롭">구도</button><button data-v="색감과 조명">색감</button><button data-v="제품 외형">제품</button></div></div><div class="actions" style="margin-top:14px"><button class="primary" onclick="makeSimplePrompt('protect')">보호 요청 만들기</button></div><div id="protectResult" class="result"><textarea id="protectOutput" readonly></textarea><div class="result-actions"><button class="secondary" onclick="copyText('protectOutput')">복사</button></div></div></div>
-</section>
-
-</div>
-<script src="./assets/js/app.js?v=split5"></script>
-<script src="./assets/js/photo-editor.js?v=split2"></script>
-<script src="./assets/js/home-prompt-teaser.js?v=1"></script>
-</body>
-</html>
+<footer class="site-footer"><span>내말대로 <span class="muted">· AI가 멋대로 말고, 내말대로.</span></span><a href="#/help">이용·개인정보 안내</a></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">내말대로 도구를 사용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
+</body></html>

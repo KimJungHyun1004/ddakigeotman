@@ -1,222 +1,130 @@
-document.write('<script src="./assets/js/app-core.js?v=tabs6"><\/script>');
-
-(function setupThreeFreeToolTabs(){
-  const NMD_PRESETS={
-    watercolor:{category:'style',shortPrompt:'사진 속 인물을 부드러운 수채화풍으로 바꿔주세요.\n따뜻하고 밝은 분위기로 표현해주세요.',fullPrompt:'사진 속 인물을 부드러운 수채화풍 초상화 느낌으로 바꿔주세요.\n인물의 얼굴 느낌과 머리 모양은 최대한 자연스럽게 유지하고, 전체 분위기는 따뜻하고 밝게 표현해주세요.\n배경은 은은한 붓터치 느낌으로 정리해주세요.\n너무 과한 만화풍보다는 사람 사진을 수채화로 그린 느낌으로 만들어주세요.',helper:'인물·배경·분위기만 바꿔서 바로 써도 좋아요.'},
-    webtoon:{category:'style',shortPrompt:'사진 속 인물을 깔끔한 웹툰풍으로 바꿔주세요.\n또렷하고 세련된 만화 느낌으로 표현해주세요.',fullPrompt:'사진 속 인물을 깔끔한 웹툰풍 캐릭터 느낌으로 바꿔주세요.\n얼굴은 또렷하고 밝게 표현하고, 눈·코·입은 자연스럽게 정리된 만화 느낌으로 표현해주세요.\n인물의 표정과 헤어스타일은 유지해주세요.\n너무 유아틱한 그림체보다는 세련된 웹툰 썸네일 느낌으로 만들어주세요.',helper:'캐릭터 느낌을 원하면 가장 무난하게 시작하기 좋아요.'},
-    clay:{category:'style',shortPrompt:'사진 속 인물을 클레이 인형처럼 귀엽게 바꿔주세요.\n동글동글하고 부드러운 느낌으로 표현해주세요.',fullPrompt:'사진 속 인물을 클레이 인형처럼 동글고 귀엽게 바꿔주세요.\n점토로 만든 캐릭터 같은 질감이 느껴지게 해주세요.\n인물의 헤어스타일과 표정은 유지하고, 얼굴은 너무 망가지지 않게 자연스럽게 단순화해주세요.\n전체 분위기는 따뜻하고 부드럽게 표현해주세요.',helper:'귀엽게 바꾸되 인물 특징이 너무 사라지지 않게 하는 요청이에요.'},
-    'figure-box':{category:'style',shortPrompt:'사진 속 인물을 피규어 박스에 들어 있는 캐릭터처럼 바꿔주세요.\n장난감 패키지 같은 느낌으로 표현해주세요.',fullPrompt:'사진 속 인물을 컬렉터블 피규어 박스 안에 들어 있는 캐릭터처럼 바꿔주세요.\n인물은 작은 피규어처럼 보이게 하고, 투명한 전면창이 있는 패키지 박스 안에 들어 있는 느낌으로 표현해주세요.\n전체 색감은 깔끔하고 세련되게 해주세요.\n박스 안에는 인물과 어울리는 작은 소품도 함께 보이게 해주세요.\n장난감 패키지처럼 보이되, 인물이 중심이 되도록 만들어주세요.',helper:'소장하고 싶은 굿즈 느낌을 내고 싶을 때 좋아요.'},
-    'movie-poster':{category:'style',shortPrompt:'사진 속 인물을 영화 포스터 같은 분위기로 바꿔주세요.\n감성적이고 시네마틱한 느낌으로 표현해주세요.',fullPrompt:'사진 속 인물을 영화 포스터 같은 분위기로 바꿔주세요.\n조명은 감성적이고 시네마틱하게 표현하고, 전체 분위기는 깊이감 있고 세련되게 만들어주세요.\n인물의 얼굴과 표정은 자연스럽게 유지해주세요.\n배경은 영화 한 장면 같은 느낌이 나도록 정리해주세요.\n텍스트보다 분위기 중심의 포스터 느낌으로 만들어주세요.',helper:'평범한 인물 사진의 분위기를 크게 바꿔보고 싶을 때 좋아요.'},
-    'sticker-photo':{category:'fun',shortPrompt:'사진 속 인물을 요즘 포토부스 스티커 사진 느낌으로 바꿔주세요.\n얼굴 특징은 유지하고 밝고 귀여운 분위기로 표현해주세요.',fullPrompt:'사진 속 인물의 얼굴 특징, 헤어스타일, 표정은 알아볼 수 있게 유지해주세요.\n전체를 요즘 포토부스 스티커 사진처럼 밝은 플래시와 깨끗한 피부 표현, 파스텔톤 프레임으로 구성해주세요.\n하트, 별, 리본 같은 작은 낙서 장식은 과하지 않게 추가하고, 사진 자체가 중심이 되게 해주세요.\n사용자가 요청하지 않은 글자나 로고는 임의로 넣지 마세요.',helper:'요즘 포토부스에서 뽑은 스티커 사진처럼 가볍고 귀엽게 바꾸는 예시예요.'},
-    'topping-change':{category:'edit',shortPrompt:'사진 속 인물은 그대로 두고 안경만 추가해주세요.\n다른 부분은 바꾸지 말아주세요.',fullPrompt:'사진 속 인물은 그대로 두고 안경만 추가해주세요.\n얼굴, 표정, 헤어스타일, 의상, 배경, 구도는 그대로 유지해주세요.\n전체 이미지를 새로 바꾸지 말고, 필요한 부분만 수정한 것처럼 자연스럽게 안경만 더해주세요.\n안경은 인물 얼굴에 자연스럽게 어울리게 표현해주세요.',helper:'부분수정은 전체를 다시 만드는 게 아니라 필요한 한 부분만 바꾸는 기능이에요.'}
-  };
-  window.NMD_PROMPT_PRESETS=NMD_PRESETS;
-
-  MODULE_NAMES.add('style');
-
-  if(!PRESET_PROMPT_CARDS.some(x=>x.id==='sticker-photo')){
-    PRESET_PROMPT_CARDS.splice(3,0,{id:'sticker-photo',category:'fun',categoryLabel:'재미 변환',module:'style',title:'스티커 사진',desc:'포토부스 감성',prompt:NMD_PRESETS['sticker-photo'].shortPrompt});
-  }
-
-  const createModule=document.getElementById('module-create');
-  const photoModule=document.getElementById('module-photo');
-  if(!createModule||!photoModule)return;
-
-  let styleModule=document.getElementById('module-style');
-  if(!styleModule){
-    styleModule=document.createElement('section');
-    styleModule.id='module-style';
-    styleModule.className='module';
-    styleModule.innerHTML=`
-      <div class="module-head">
-        <button class="back" onclick="goBack()">← 뒤로</button>
-        <div>
-          <div class="module-title">화풍 만들기</div>
-          <div class="module-sub">사진의 느낌을 바꾸고 싶을 때만 사용하는 별도 도구예요.</div>
-        </div>
-      </div>
-      <div class="card style-gallery-card"></div>
-      <div class="card style-prompt-card">
-        <h2>선택한 요청문</h2>
-        <div class="desc">화풍이나 재미있는 변환을 고르면 요청문이 여기 채워져요.</div>
-        <div class="style-prompt-mode" id="stylePromptMode">
-          <button type="button" class="active" data-mode="short">간단히 쓰기</button>
-          <button type="button" data-mode="full">더 정확하게 쓰기</button>
-        </div>
-        <textarea id="stylePromptOutput" class="wide textarea" readonly placeholder="예시 카드를 눌러 요청문을 채워보세요."></textarea>
-        <p class="style-prompt-helper" id="stylePromptHelper">막막하면 예시를 하나 골라보세요. 필요한 부분만 바꿔서 써도 됩니다.</p>
-        <div class="result-actions">
-          <button class="secondary" type="button" onclick="copyText('stylePromptOutput')">요청 복사</button>
-          <button class="primary" type="button" onclick="useStylePromptInCreate()">이미지 제작에서 이어쓰기</button>
-        </div>
-      </div>`;
-    photoModule.insertAdjacentElement('afterend',styleModule);
-  }
-
-  const gallery=createModule.querySelector('.preset-gallery-field');
-  const styleCard=styleModule.querySelector('.style-gallery-card');
-  if(gallery&&styleCard)styleCard.appendChild(gallery);
-
-  if(gallery){
-    const label=gallery.querySelector('.label');
-    if(label)label.textContent='화풍 · 재미있는 변환';
-    const hint=gallery.querySelector('.hint');
-    if(hint)hint.textContent='수채화, 웹툰, 클레이, 피규어, 영화 포스터, 스티커 사진처럼 원하는 느낌을 골라보세요.';
-    gallery.querySelectorAll('[data-preset-filter]').forEach(btn=>{
-      if(btn.dataset.presetFilter==='practical')btn.remove();
-      if(btn.dataset.presetFilter==='style')btn.textContent='화풍 변환';
-      if(btn.dataset.presetFilter==='fun')btn.textContent='재미 변환';
-    });
-  }
-
-  let selectedStyleId='';
-  let selectedStyleMode='short';
-  function getBaseCard(id){return PRESET_PROMPT_CARDS.find(x=>x.id===id)||null}
-  function getPreset(id){
-    const override=NMD_PRESETS[id];
-    const base=getBaseCard(id);
-    if(!override&&!base)return null;
-    return {id,category:override?.category||(base?.module==='photo'?'edit':'style'),shortPrompt:override?.shortPrompt||base?.prompt||'',fullPrompt:override?.fullPrompt||base?.prompt||'',helper:override?.helper||''};
-  }
-  function syncPresetFilterButtons(value){
-    document.querySelectorAll('#module-style [data-preset-filter]').forEach(btn=>btn.classList.toggle('active',btn.dataset.presetFilter===value));
-  }
-  function syncPromptModeButtons(){
-    document.querySelectorAll('#stylePromptMode [data-mode]').forEach(btn=>btn.classList.toggle('active',btn.dataset.mode===selectedStyleMode));
-  }
-  function fillStylePrompt(id,useFull=false,scroll=true){
-    const preset=getPreset(id);if(!preset||preset.category==='edit')return;
-    selectedStyleId=id;selectedStyleMode=useFull?'full':'short';
-    const box=document.getElementById('stylePromptOutput');
-    const helper=document.getElementById('stylePromptHelper');
-    if(box)box.value=useFull?preset.fullPrompt:preset.shortPrompt;
-    if(helper)helper.textContent=preset.helper||'원하는 부분만 바꿔서 사용해보세요.';
-    syncPromptModeButtons();
-    if(scroll&&box)box.scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  function fillPhotoPrompt(id,useFull=false){
-    const preset=getPreset(id);if(!preset)return;
-    const box=document.getElementById('photoEditCore');if(!box)return;
-    box.value=useFull?preset.fullPrompt:preset.shortPrompt;
-    box.focus();box.setSelectionRange(box.value.length,box.value.length);
-  }
-
-  function showFreeTool(name,fromHome=false){
-    if(!['create','photo','style'].includes(name))return;
-    const screen='module-'+name;
-    if(screen===currentScreen)return;
-    if(fromHome||currentScreen==='home'){
-      pushScreen(screen);
-      return;
-    }
-    if(fallbackStack.length)fallbackStack[fallbackStack.length-1]=screen;
-    else fallbackStack=[screen];
-    try{history.replaceState({nmdScreen:screen},'',location.href.split('#')[0])}catch(e){}
-    renderScreen(screen);
-  }
-  window.switchFreeTool=function(name){showFreeTool(name,false)};
-  window.openStyleTool=function(){showFreeTool('style',currentScreen==='home')};
-
-  document.getElementById('stylePromptMode')?.addEventListener('click',e=>{
-    const btn=e.target.closest('[data-mode]');if(!btn||!selectedStyleId)return;
-    fillStylePrompt(selectedStyleId,btn.dataset.mode==='full',false);
-  });
-
-  window.useStylePromptInCreate=function(){
-    const source=document.getElementById('stylePromptOutput');
-    if(!source||!source.value.trim()){showPresetToast('먼저 예시를 하나 골라주세요.');return}
-    showFreeTool('create',false);
-    setTimeout(()=>{
-      const target=document.getElementById('createCore');if(!target)return;
-      target.value=source.value;target.focus();target.setSelectionRange(target.value.length,target.value.length);
-      showPresetToast('선택한 요청문을 이미지 제작으로 가져왔어요.');
-    },30);
-  };
-
-  document.querySelectorAll('.free-tool-switcher').forEach(el=>el.remove());
-  const tabDefs=[['create','이미지 제작'],['photo','부분수정'],['style','화풍 만들기']];
-  [['module-create','create'],['module-photo','photo'],['module-style','style']].forEach(([id,active])=>{
-    const module=document.getElementById(id);
-    const head=module?.querySelector('.module-head');
-    if(!module||!head)return;
-    const nav=document.createElement('div');
-    nav.className='free-tool-switcher free-tool-switcher-3';
-    nav.setAttribute('aria-label','무료 이미지 도구 전환');
-    tabDefs.forEach(([name,label])=>{
-      const btn=document.createElement('button');
-      btn.type='button';btn.textContent=label;btn.dataset.tool=name;
-      btn.classList.toggle('active',name===active);
-      btn.addEventListener('click',()=>showFreeTool(name,false));
-      nav.appendChild(btn);
-    });
-    head.insertAdjacentElement('afterend',nav);
-  });
-
-  function renderStylePresetCards(){
-    const grid=document.getElementById('presetGrid');
-    const more=document.getElementById('presetMoreBtn');
-    if(!grid||!more)return;
-    const allowed=PRESET_PROMPT_CARDS.filter(x=>x.category==='style'||x.category==='fun');
-    const filtered=allowed.filter(x=>presetFilter==='all'||x.category===presetFilter);
-    const visible=presetExpanded?filtered:filtered.slice(0,8);
-    grid.innerHTML='';
-    visible.forEach(card=>{
-      const btn=document.createElement('button');
-      btn.type='button';btn.className='preset-card';
-      btn.innerHTML=`<span class="preset-category">${card.categoryLabel}</span><strong>${card.title}</strong><small>${card.desc}</small>`;
-      btn.addEventListener('click',()=>window.applyFunPromptCard(card.id,false));
-      grid.appendChild(btn);
-    });
-    more.style.display=filtered.length>8?'block':'none';
-    more.textContent=presetExpanded?'접기':'예시 더 보기';
-  }
-
-  window.applyFunPromptCard=function(id,useFull=false){
-    const preset=getPreset(id);if(!preset)return;
-    if(preset.category==='edit'){
-      showFreeTool('photo',currentScreen==='home');
-      setTimeout(()=>{fillPhotoPrompt(id,useFull);showPresetToast('부분수정 예시가 채워졌어요. 원본을 올리고 바꿀 위치를 표시해보세요.')},30);
-      return;
-    }
-    showFreeTool('style',currentScreen==='home');
-    setTimeout(()=>{
-      const base=getBaseCard(id);
-      presetFilter=base?.category==='style'?'style':'fun';
-      presetExpanded=false;
-      syncPresetFilterButtons(presetFilter);
-      renderStylePresetCards();
-      fillStylePrompt(id,useFull,true);
-      showPresetToast(useFull?'더 정확한 요청으로 채웠어요.':'짧은 요청으로 채웠어요. 필요한 부분만 바꿔보세요.');
-    },30);
-  };
-
-  const originalApplyPresetCard=window.applyPresetCard;
-  window.applyPresetCard=function(id){
-    const base=getBaseCard(id);
-    if(NMD_PRESETS[id]||base?.category==='style'||base?.category==='fun')return window.applyFunPromptCard(id,false);
-    if(typeof originalApplyPresetCard==='function')return originalApplyPresetCard(id);
-  };
-  window.setStylePromptDetail=function(useFull){if(selectedStyleId)fillStylePrompt(selectedStyleId,!!useFull,false)};
-  window.openPresetGalleryHome=function(){
-    presetFilter='all';presetExpanded=false;
-    showFreeTool('style',currentScreen==='home');
-    setTimeout(()=>{
-      syncPresetFilterButtons('all');renderStylePresetCards();
-      document.querySelector('#module-style .preset-gallery-field')?.scrollIntoView({behavior:'smooth',block:'start'});
-    },30);
-  };
-
-  document.querySelectorAll('#module-style [data-preset-filter]').forEach(btn=>btn.replaceWith(btn.cloneNode(true)));
-  document.querySelectorAll('#module-style [data-preset-filter]').forEach(btn=>btn.addEventListener('click',()=>{
-    presetFilter=btn.dataset.presetFilter||'all';presetExpanded=false;
-    syncPresetFilterButtons(presetFilter);renderStylePresetCards();
-  }));
-  const moreBtn=document.getElementById('presetMoreBtn');
-  if(moreBtn){
-    const clean=moreBtn.cloneNode(true);moreBtn.replaceWith(clean);
-    clean.addEventListener('click',()=>{presetExpanded=!presetExpanded;renderStylePresetCards()});
-  }
-
-  syncPresetFilterButtons('all');
-  renderStylePresetCards();
-})();
+'use strict';
+const $=id=>document.getElementById(id);
+const NMD_RESULTS={};
+const STORE_KEY='naemaldaero.requests.v1';
+const EXAMPLE_INPUTS={
+ poster:'카페 여름 신메뉴 포스터 만들고 싶어. 망고빙수 8,900원 강조하고 시원하고 깔끔한 느낌. 매장 유리창에 붙일 거야.',
+ product:'SKT외부용 VMD 제작하고싶고 단골 1400명 돌파 기념 이벤트로 갤럭시 S26 공시지원금, 제휴카드 사용조건 기계가격 1,000원',
+ sns:'인스타 광고 만들고 싶어. 이번 주말만 20% 할인이라는 글자를 넣고 밝고 깔끔한 이미지로 만들어줘.'
+};
+let copyManuallyEdited=false,analyzedCore='',selectedStyleId='',styleObjectURL='',styleFile=null,styleUploadSequence=0;
+const aiChoiceIds={create:'aiChoices',photo:'photoAiChoices',style:'styleAiChoices'};
+function aiName(id){return ({GPT:'ChatGPT',other:'기타 AI'})[val(aiChoiceIds[id])]||val(aiChoiceIds[id])||'ChatGPT';}
+function aiInput(id){return {ai:val(aiChoiceIds[id])||'GPT',tier:$(id+'Tier').value};}
+function clearError(id){const el=$(id+'Error');if(el)el.textContent='';}
+function setError(id,text,field){$(id+'Error').textContent=text;field?.focus();return false;}
+function invalidateResult(id){delete NMD_RESULTS[id];const el=$(id+'Result');if(el){el.hidden=true;el.classList.remove('show');}if($(id+'Empty'))$(id+'Empty').hidden=false;clearError(id);}
+window.NMDPhotoChanged=()=>invalidateResult('photo');
+function updateEnvironment(id){
+ const {ai,tier}=aiInput(id),name=aiName(id);
+ const base=tier==='paid'?'유료 계정도 현재 제공되는 기능과 한도 안에서 사용해요.':'무료·모르는 환경에서도 특정 유료 모델이나 검색 기능을 가정하지 않아요.';
+ const provider=ai==='Google Flow'?' Flow에서 이미지 모드와 출력 개수 1을 확인하세요. 모델·계정에 따라 크레딧이 필요할 수 있어요.':ai==='other'?' 이미지 입력·생성·편집이 가능한 AI에서 사용하세요.':' 이미지 업로드·생성·편집 가능 여부와 남은 한도는 '+name+' 화면에서 확인하세요.';
+ $(id+'Environment').textContent=base+provider;
+ const button=$(id+'OpenAiBtn');if(button){button.textContent=name+' 열기 ↗';button.href=AI_URLS[ai]||'#';button.hidden=ai==='other';}
+}
+function suggestText(force=false){
+ const core=$('createCore').value.trim();if(!core)return;
+ const analysis=NMDPromptEngine.analyzeRequest(core);
+ if(force||(!copyManuallyEdited&&analyzedCore!==core)){
+  $('createVisibleText').value=(analysis.suggestedText||[]).join('\n');analyzedCore=core;copyManuallyEdited=false;
+ }
+ $('contextSummary').textContent='제작 설명과 이미지 문구를 나눠서 전달해요. 위 목록의 글자만 이미지에 넣도록 요청합니다.';
+ $('copyReviewHint').textContent='자동으로 찾은 문구는 초안이에요. 가격·조건과 표현을 확인하세요. 비워두면 글자 없이 만들어요.';
+}
+function fillExample(key,home=false){
+ const text=EXAMPLE_INPUTS[key];if(!text)return;
+ if(home){$('homeInput').value=text;$('homeInput').focus();return;}
+ $('createCore').value=text;copyManuallyEdited=false;suggestText(true);invalidateResult('create');$('createCore').focus();
+}
+document.querySelectorAll('[data-example]').forEach(btn=>btn.addEventListener('click',()=>fillExample(btn.dataset.example,!!btn.closest('#home'))));
+$('homeForm').addEventListener('submit',e=>{e.preventDefault();const core=$('homeInput').value.trim();if(!core){$('homeInput').focus();return;}$('createCore').value=core;copyManuallyEdited=false;suggestText(true);invalidateResult('create');navigate('create');});
+$('createCore').addEventListener('blur',()=>suggestText());
+$('createVisibleText').addEventListener('input',()=>copyManuallyEdited=true);
+$('suggestCopy').addEventListener('click',()=>{suggestText(true);invalidateResult('create');showPresetToast('찾은 문구를 확인하고 자유롭게 고쳐주세요.');});
+$('createRatio').addEventListener('change',()=>{$('customRatio').hidden=$('createRatio').value!=='custom';if(!$('customRatio').hidden)$('customRatio').focus();});
+function createInput(){
+ return {core:$('createCore').value.trim(),...aiInput('create'),use:$('createUse').value,ratio:$('createRatio').value==='custom'?normalizeSize($('customRatio').value):$('createRatio').value,mood:$('createMood').value.trim(),output:$('createOutputType').value,accuracy:$('createAccuracy').value,textMode:$('createVisibleText').value.trim()?'specified':'none',visibleText:$('createVisibleText').value.trim(),hasReference:$('createReference').checked};
+}
+$('createForm').addEventListener('submit',e=>{
+ e.preventDefault();const input=createInput();if(!input.core)return setError('create','만들고 싶은 이미지를 한 줄로 적어주세요.',$('createCore'));
+ if($('createRatio').value==='custom'&&!input.ratio)return setError('create','원하는 크기를 적어주세요. 예: A1 가로',$('customRatio'));
+ clearError('create');const result=NMDPromptEngine.buildCreate(input);result.input=input;presentResult('create',result);
+});
+function selectedStyle(){return NMDStyles.find(x=>x.id===selectedStyleId)||NMDStyles[0];}
+function chooseStyle(id,scroll=false){
+ const style=NMDStyles.find(x=>x.id===id);if(!style)return;selectedStyleId=id;
+ document.querySelectorAll('[data-style-id]').forEach(btn=>{const active=btn.dataset.styleId===id;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+ $('styleTitle').textContent=style.title;$('styleDescription').textContent=style.description;
+ $('styleChanges').textContent=style.changes.join(' · ');$('styleKeeps').textContent=style.keeps.join(' · ');
+ invalidateResult('style');if(scroll)document.querySelector('.style-work').scrollIntoView({behavior:'smooth',block:'start'});
+}
+NMDStyles.forEach(style=>{const button=document.createElement('button');button.type='button';button.className='style-card';button.dataset.styleId=style.id;
+ const tag=document.createElement('span');tag.className='style-tag';tag.textContent=style.tag;
+ const title=document.createElement('strong');title.textContent=style.title;
+ const description=document.createElement('small');description.textContent=style.description;button.append(tag,title,description);button.addEventListener('click',()=>chooseStyle(style.id,true));$('styleCatalog').append(button);
+});
+chooseStyle(NMDStyles[0].id);
+$('styleInput').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;const seq=++styleUploadSequence;
+ invalidateResult('style');clearError('style');styleFile=null;$('stylePreview').hidden=true;$('styleFileName').textContent='';
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))return setError('style','JPG, PNG, WebP, GIF 사진을 선택해주세요.',$('styleInput'));
+ if(file.size>30*1024*1024)return setError('style','30MB 이하 사진으로 다시 선택해주세요.',$('styleInput'));
+ const url=URL.createObjectURL(file),probe=new Image();
+ probe.onload=()=>{if(seq!==styleUploadSequence){URL.revokeObjectURL(url);return;}if(styleObjectURL)URL.revokeObjectURL(styleObjectURL);styleObjectURL=url;styleFile=file;$('stylePreview').src=url;$('stylePreview').hidden=false;$('styleFileName').textContent=file.name+' · '+probe.naturalWidth+' × '+probe.naturalHeight+'px · 이 기기에서만 미리보기';};
+ probe.onerror=()=>{URL.revokeObjectURL(url);if(seq===styleUploadSequence)setError('style','사진을 읽지 못했어요. JPG 또는 PNG로 다시 선택해주세요.',$('styleInput'));};probe.src=url;
+});
+$('styleForm').addEventListener('submit',e=>{e.preventDefault();if(!styleFile)return setError('style','먼저 바꾸고 싶은 사진을 선택해주세요.',$('styleInput'));
+ const style=selectedStyle(),input={core:$('styleCore').value.trim(),...aiInput('style'),style:style.prompt,visibleText:$('styleVisibleText').value.trim(),hasOriginal:true};
+ const result=NMDPromptEngine.buildStyle(input);result.input={...input,styleId:style.id};presentResult('style',result);
+});
+['create','style'].forEach(id=>{const form=$(id+'Form');form.addEventListener('input',()=>invalidateResult(id));form.addEventListener('change',()=>invalidateResult(id));});
+['create','photo','style'].forEach(id=>{
+ setupSingleChoice(aiChoiceIds[id],()=>{invalidateResult(id);updateEnvironment(id);});
+ $(id+'Tier').addEventListener('change',()=>{invalidateResult(id);updateEnvironment(id);});updateEnvironment(id);
+});
+setupMulti('photoKeep');
+function summaryText(id,result){
+ const analysis=result.analysis||{};
+ if(id==='photo')return '번호별로 요청한 대상만 수정하고, 요청하지 않은 얼굴·글자·배경·구도는 유지하도록 정리했어요.';
+ if(id==='style')return selectedStyle().title+' · 인물 특징은 알아볼 수 있게, 선택한 변환을 한 장에 담아요.';
+ return '제작 설명과 표시할 글자를 나눴어요. '+(analysis.products?.length?'제품 외형과 정확한 모델을 보호하는 지시를 포함했어요.':'요청하지 않은 글자나 정보를 임의로 넣지 않도록 했어요.');
+}
+function presentResult(id,result){
+ NMD_RESULTS[id]=result;clearError(id);$(id+'Output').value=result.prompt;
+ $(id+'ResultSummary').textContent=summaryText(id,result);
+ const list=$(id+'Warnings');list.replaceChildren();(result.warnings||[]).forEach(w=>{const li=document.createElement('li');li.textContent=typeof w==='string'?w:w.message||String(w);list.append(li);});
+ $(id+'Handoff').textContent=id==='photo'?'① 표시 없는 원본 ② 저장한 위치 가이드 ③ 복사한 요청문을 AI에 함께 넣으세요.':id==='style'?'선택한 원본 사진과 복사한 요청문을 AI에 함께 넣으세요.':'요청문을 복사해 AI에 붙여넣으세요.'+(result.input?.hasReference?' 준비한 정확한 제품 사진도 함께 첨부하세요.':'');
+ const el=$(id+'Result');el.hidden=false;el.classList.add('show');if($(id+'Empty'))$(id+'Empty').hidden=true;
+ updateEnvironment(id);
+ el.scrollIntoView({behavior:'smooth',block:'start'});el.querySelector('h2')?.focus({preventScroll:true});
+}
+function copyFallback(id){const r=NMD_RESULTS[id];if(r)copyValue(r.fallback);}
+function retryText(id){const r=NMD_RESULTS[id];if(!r)return '';
+ return (id==='create'?'이전 결과를 시안으로 추가하지 말고 아래 최초 요청 기준으로 다시 만들어주세요.':'이전 AI 수정 결과를 기준으로 이어서 고치지 말고, 지금 다시 첨부한 표시 없는 최초 원본에서 시작해주세요. 원본과 비교해 요청하지 않은 부분이 바뀌었는지 확인해주세요.')+'\n\n'+r.prompt;
+}
+function copyRetry(id){copyValue(retryText(id));}
+function readSaved(){try{const data=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&typeof x.prompt==='string'&&typeof x.id==='string').slice(0,24):[];}catch{return [];}}
+function writeSaved(items){try{localStorage.setItem(STORE_KEY,JSON.stringify(items));return true;}catch{showPresetToast('이 브라우저에서는 저장할 수 없어요. 요청문을 복사해 보관해주세요.');return false;}}
+function saveResult(id){
+ const result=NMD_RESULTS[id];if(!result)return;const items=readSaved();
+ if(items.some(x=>x.prompt===result.prompt)){showPresetToast('이미 저장한 요청이에요.');return;}
+ if(items.length>=24){showPresetToast('최대 24개까지 저장할 수 있어요. 저장한 요청에서 필요한 항목을 정리해주세요.');return;}
+ const input=result.input||{},title=id==='create'?input.core:id==='style'?selectedStyle().title:'부분수정 요청';
+ const entry={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),kind:id,title:(title||'이미지 요청').slice(0,100),ai:aiName(id),date:new Date().toISOString(),prompt:result.prompt};
+ if(writeSaved([entry,...items])){showPresetToast('이 브라우저에 저장했어요. 사진은 저장하지 않아요.');renderSaved();}
+}
+function renderSaved(){
+ const items=readSaved(),list=$('savedList');list.replaceChildren();
+ if(!items.length){const empty=document.createElement('div');empty.className='saved-empty';const h=document.createElement('h2');h.textContent='다시 쓰고 싶은 요청을 모아두세요.';const p=document.createElement('p');p.textContent='완성한 요청문에서 저장하기를 누르면 여기에 보여요.';const a=document.createElement('a');a.href='#/create';a.className='primary';a.textContent='이미지 제작 시작하기';empty.append(h,p,a);list.append(empty);}
+ items.forEach(item=>{
+ const card=document.createElement('article');card.className='saved-card';const h=document.createElement('h2');h.textContent=item.title;const meta=document.createElement('p');meta.textContent=({create:'이미지 제작',photo:'부분수정',style:'화풍 만들기'})[item.kind]+' · '+item.ai+' · '+new Date(item.date).toLocaleDateString('ko-KR');
+ const actions=document.createElement('div');actions.className='saved-actions';const copy=document.createElement('button');copy.textContent='요청문 복사';copy.className='primary';copy.onclick=()=>copyValue(item.prompt);
+ const download=document.createElement('button');download.textContent='텍스트로 보관';download.onclick=()=>{const url=URL.createObjectURL(new Blob([item.prompt],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='내말대로-요청문.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ const remove=document.createElement('button');remove.textContent='삭제';remove.onclick=()=>{const before=readSaved();if(writeSaved(before.filter(x=>x.id!==item.id))){renderSaved();showPresetToast('요청을 삭제했어요.');const undo=document.createElement('button');undo.textContent='되돌리기';undo.onclick=()=>{const now=readSaved();if(!now.some(x=>x.id===item.id)&&now.length<24&&writeSaved([item,...now])){renderSaved();showPresetToast('요청을 복원했어요.');}};$('toast').append(undo);$('toast').style.pointerEvents='auto';}};
+ const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='요청문 보기';const pre=document.createElement('pre');pre.textContent=item.prompt;details.append(summary,pre);actions.append(copy,download,remove);card.append(h,meta,actions,details);list.append(card);
+ });
+ $('recentHome').hidden=!items.length;$('recentHome').replaceChildren();if(items.length){const a=document.createElement('a');a.href='#/saved';a.textContent='저장한 요청 '+items.length+'개 · 다시 사용하기 →';$('recentHome').append(a);}
+}
+window.NMDRouteChanged=route=>{if(route==='saved'||route==='home')renderSaved();};
+window.addEventListener('storage',e=>{if(e.key===STORE_KEY)renderSaved();});
+renderSaved();

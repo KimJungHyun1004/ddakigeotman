@@ -1,0 +1,12 @@
+{
+  "name": "naemaldaero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "평범한 말을 AI 이미지 작업 요청으로 정리하는 무료 도구",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check assets/js/app-core.js && node --check assets/js/app.js && node --check assets/js/photo-editor.js && node --check assets/js/prompt-engine.js && node --check assets/js/style-catalog.js",
+    "dev": "node scripts/serve.cjs"
+  },
+  "engines": { "node": ">=20" }
+}
