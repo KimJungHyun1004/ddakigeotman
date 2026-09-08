@@ -42,11 +42,60 @@ $('createCore').addEventListener('blur',()=>suggestText());
 $('createVisibleText').addEventListener('input',()=>copyManuallyEdited=true);
 $('suggestCopy').addEventListener('click',()=>{suggestText(true);invalidateResult('create');showPresetToast('찾은 문구를 확인하고 자유롭게 고쳐주세요.');});
 $('createRatio').addEventListener('change',()=>{$('customRatio').hidden=$('createRatio').value!=='custom';if(!$('customRatio').hidden)$('customRatio').focus();});
+// Design references are local previews, separate from product accuracy references.
+let designReferenceFile=null,designReferenceURL='',designReferenceSequence=0,designReferenceLoading=false;
+function populateCreationChoices(){
+ const pairs=[['createUse',NMDPromptEngine.createFormats,'createFormatHint'],['createDesignMood',NMDPromptEngine.designMoods,'createMoodHint']];
+ pairs.forEach(([id,items,hintId])=>{
+  const select=$(id);
+  items.forEach(item=>{const option=document.createElement('option');option.value=item.id==='auto'?'':item.id;option.textContent=item.label;select.append(option);});
+  const update=()=>{$(hintId).textContent=(items.find(item=>item.id===(select.value||'auto'))||items[0]).hint;};
+  select.addEventListener('change',update);update();
+ });
+}
+populateCreationChoices();
+function referenceBusy(busy){
+ designReferenceLoading=busy;
+ $('createForm').querySelector('button[type="submit"]').disabled=busy;
+ $('createReferencePreviewGroup').setAttribute('aria-busy',String(busy));
+}
+function clearDesignReference(){
+ ++designReferenceSequence;
+ if(designReferenceURL)URL.revokeObjectURL(designReferenceURL);
+ designReferenceURL='';designReferenceFile=null;referenceBusy(false);
+ $('createReferenceInput').value='';$('createReferencePreview').removeAttribute('src');
+ $('createReferencePreviewGroup').hidden=true;$('createReferenceOptions').disabled=true;
+ $('createReferenceFileName').textContent='선택한 참고 이미지 없음';$('createReferenceFileName').removeAttribute('title');
+ $('createReferenceMeta').textContent='';$('createReferenceError').textContent='';
+ invalidateResult('create');
+}
+$('removeCreateReference').addEventListener('click',()=>{clearDesignReference();$('createReferenceInput').focus();});
+$('createReferenceInput').addEventListener('change',event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ event.target.value='';const sequence=++designReferenceSequence;
+ invalidateResult('create');referenceBusy(false);$('createReferenceError').textContent='';
+ const fail=message=>{$('createReferenceError').textContent=message+(designReferenceFile?' 기존 참고 이미지는 유지했어요.':'');};
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){fail('JPG, PNG, WebP, GIF 사진을 선택해주세요.');return;}
+ if(file.size>30*1024*1024){fail('30MB 이하 사진을 선택해주세요.');return;}
+ referenceBusy(true);$('createReferenceError').textContent='참고 이미지를 확인하고 있어요.';
+ const url=URL.createObjectURL(file),probe=new Image();
+ probe.onload=()=>{
+  if(sequence!==designReferenceSequence){URL.revokeObjectURL(url);return;}
+  if(designReferenceURL)URL.revokeObjectURL(designReferenceURL);
+  designReferenceURL=url;designReferenceFile=file;referenceBusy(false);
+  $('createReferencePreview').src=url;$('createReferencePreviewGroup').hidden=false;
+  $('createReferenceFileName').textContent=file.name;$('createReferenceFileName').title=file.name;
+  $('createReferenceMeta').textContent=probe.naturalWidth+' × '+probe.naturalHeight+'px · 이 기기에서만 미리보기';
+  $('createReferenceOptions').disabled=false;$('createReferenceError').textContent='';
+ };
+ probe.onerror=()=>{URL.revokeObjectURL(url);if(sequence!==designReferenceSequence)return;referenceBusy(false);fail('사진을 읽지 못했어요. JPG 또는 PNG로 다시 선택해주세요.');};
+ probe.src=url;
+});
 function createInput(){
- return {core:$('createCore').value.trim(),...aiInput('create'),use:$('createUse').value,ratio:$('createRatio').value==='custom'?normalizeSize($('customRatio').value):$('createRatio').value,mood:$('createMood').value.trim(),output:$('createOutputType').value,accuracy:$('createAccuracy').value,textMode:$('createVisibleText').value.trim()?'specified':'none',visibleText:$('createVisibleText').value.trim(),hasReference:$('createReference').checked};
+ return {core:$('createCore').value.trim(),...aiInput('create'),use:$('createUse').value,designMood:$('createDesignMood').value,hasDesignReference:!!designReferenceFile,designReferenceMode:document.querySelector('input[name="createReferenceMode"]:checked')?.value||'mood',ratio:$('createRatio').value==='custom'?normalizeSize($('customRatio').value):$('createRatio').value,mood:$('createMood').value.trim(),output:$('createOutputType').value,accuracy:$('createAccuracy').value,textMode:$('createVisibleText').value.trim()?'specified':'none',visibleText:$('createVisibleText').value.trim(),hasReference:$('createReference').checked};
 }
 $('createForm').addEventListener('submit',e=>{
- e.preventDefault();const input=createInput();if(!input.core)return setError('create','만들고 싶은 이미지를 한 줄로 적어주세요.',$('createCore'));
+ e.preventDefault();if(designReferenceLoading)return;const input=createInput();if(!input.core)return setError('create','만들고 싶은 이미지를 한 줄로 적어주세요.',$('createCore'));
  if($('createRatio').value==='custom'&&!input.ratio)return setError('create','원하는 크기를 적어주세요. 예: A1 가로',$('customRatio'));
  clearError('create');const result=NMDPromptEngine.buildCreate(input);result.input=input;presentResult('create',result);
 });
@@ -66,11 +115,11 @@ NMDStyles.forEach(style=>{const button=document.createElement('button');button.t
 chooseStyle(NMDStyles[0].id);
 $('styleInput').addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file)return;const seq=++styleUploadSequence;
- invalidateResult('style');clearError('style');styleFile=null;$('stylePreview').hidden=true;$('styleFileName').textContent='';
+ invalidateResult('style');clearError('style');styleFile=null;$('stylePreview').hidden=true;$('styleFileName').textContent='';$('styleFileName').removeAttribute('title');$('styleFileMeta').textContent='';
  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))return setError('style','JPG, PNG, WebP, GIF 사진을 선택해주세요.',$('styleInput'));
  if(file.size>30*1024*1024)return setError('style','30MB 이하 사진으로 다시 선택해주세요.',$('styleInput'));
  const url=URL.createObjectURL(file),probe=new Image();
- probe.onload=()=>{if(seq!==styleUploadSequence){URL.revokeObjectURL(url);return;}if(styleObjectURL)URL.revokeObjectURL(styleObjectURL);styleObjectURL=url;styleFile=file;$('stylePreview').src=url;$('stylePreview').hidden=false;$('styleFileName').textContent=file.name+' · '+probe.naturalWidth+' × '+probe.naturalHeight+'px · 이 기기에서만 미리보기';};
+ probe.onload=()=>{if(seq!==styleUploadSequence){URL.revokeObjectURL(url);return;}if(styleObjectURL)URL.revokeObjectURL(styleObjectURL);styleObjectURL=url;styleFile=file;$('stylePreview').src=url;$('stylePreview').hidden=false;$('styleFileName').textContent=file.name;$('styleFileName').title=file.name;$('styleFileMeta').textContent=probe.naturalWidth+' × '+probe.naturalHeight+'px · 이 기기에서만 미리보기';};
  probe.onerror=()=>{URL.revokeObjectURL(url);if(seq===styleUploadSequence)setError('style','사진을 읽지 못했어요. JPG 또는 PNG로 다시 선택해주세요.',$('styleInput'));};probe.src=url;
 });
 $('styleForm').addEventListener('submit',e=>{e.preventDefault();if(!styleFile)return setError('style','먼저 바꾸고 싶은 사진을 선택해주세요.',$('styleInput'));
@@ -87,13 +136,15 @@ function summaryText(id,result){
  const analysis=result.analysis||{};
  if(id==='photo')return '번호별로 요청한 대상만 수정하고, 요청하지 않은 얼굴·글자·배경·구도는 유지하도록 정리했어요.';
  if(id==='style')return selectedStyle().title+' · 인물 특징은 알아볼 수 있게, 선택한 변환을 한 장에 담아요.';
- return '제작 설명과 표시할 글자를 나눴어요. '+(analysis.products?.length?'제품 외형과 정확한 모델을 보호하는 지시를 포함했어요.':'요청하지 않은 글자나 정보를 임의로 넣지 않도록 했어요.');
+ const format=NMDPromptEngine.createFormats.find(f=>f.id===result.summary.format);
+ const reference=result.input?.hasDesignReference?(result.input.designReferenceMode==='layout'?'참고 이미지의 구성까지 반영하고 내용은 새로 바꿔요. ':'참고 이미지의 느낌만 담고 배치는 새로 만들어요. '):'';
+ return (format&&format.id!=='auto'?format.label+' 형식으로 정리했어요. ':'')+reference+'제작 설명과 표시할 글자를 나눴어요. '+(analysis.products?.length?'제품 외형과 정확한 모델을 보호하는 지시를 포함했어요.':'요청하지 않은 글자나 정보를 임의로 넣지 않도록 했어요.');
 }
 function presentResult(id,result){
  NMD_RESULTS[id]=result;clearError(id);$(id+'Output').value=result.prompt;
  $(id+'ResultSummary').textContent=summaryText(id,result);
  const list=$(id+'Warnings');list.replaceChildren();(result.warnings||[]).forEach(w=>{const li=document.createElement('li');li.textContent=typeof w==='string'?w:w.message||String(w);list.append(li);});
- $(id+'Handoff').textContent=id==='photo'?'① 표시 없는 원본 ② 저장한 위치 가이드 ③ 복사한 요청문을 AI에 함께 넣으세요.':id==='style'?'선택한 원본 사진과 복사한 요청문을 AI에 함께 넣으세요.':'요청문을 복사해 AI에 붙여넣으세요.'+(result.input?.hasReference?' 준비한 정확한 제품 사진도 함께 첨부하세요.':'');
+ $(id+'Handoff').textContent=id==='photo'?'① 표시 없는 원본 ② 저장한 위치 가이드 ③ 복사한 요청문을 AI에 함께 넣으세요.':id==='style'?'선택한 원본 사진과 복사한 요청문을 AI에 함께 넣으세요.':'요청문을 복사해 AI에 붙여넣으세요.'+(result.input?.hasDesignReference?' 여기서 선택한 이미지를 디자인 참고 이미지로 함께 첨부하세요.':'')+(result.input?.hasReference?' 정확한 제품 사진은 제품 참조 이미지로 구분해 함께 첨부하세요.':'');
  const el=$(id+'Result');el.hidden=false;el.classList.add('show');if($(id+'Empty'))$(id+'Empty').hidden=true;
  updateEnvironment(id);
  el.scrollIntoView({behavior:'smooth',block:'start'});el.querySelector('h2')?.focus({preventScroll:true});

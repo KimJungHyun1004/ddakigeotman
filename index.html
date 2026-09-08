@@ -6,9 +6,9 @@
 <meta name="description" content="하고 싶은 말을 AI 작업 요청으로. 이미지 제작, 부분수정, 화풍 변환 요청문을 무료로 만들고 원본과 중요한 정보를 지키세요.">
 <meta name="theme-color" content="#f7f5ef">
 <link rel="icon" type="image/webp" href="./assets/brand/logo-character.webp">
-<link rel="stylesheet" href="./assets/css/site.css?v=1.0.0"><link rel="stylesheet" href="./assets/css/photo-editor.css?v=1.0.0">
-<script defer src="./assets/js/prompt-engine.js?v=1.0.0"></script><script defer src="./assets/js/style-catalog.js?v=1.0.0"></script>
-<script defer src="./assets/js/app-core.js?v=1.0.0"></script><script defer src="./assets/js/photo-editor.js?v=1.0.0"></script><script defer src="./assets/js/app.js?v=1.0.0"></script>
+<link rel="stylesheet" href="./assets/css/site.css?v=1.1.0"><link rel="stylesheet" href="./assets/css/photo-editor.css?v=1.1.0">
+<script defer src="./assets/js/prompt-engine.js?v=1.1.0"></script><script defer src="./assets/js/style-catalog.js?v=1.1.0"></script>
+<script defer src="./assets/js/app-core.js?v=1.1.0"></script><script defer src="./assets/js/photo-editor.js?v=1.1.0"></script><script defer src="./assets/js/app.js?v=1.1.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">본문 바로가기</a>
@@ -28,12 +28,30 @@
 <div class="work-layout"><form id="createForm" class="card input-card">
 <label class="large-label" for="createCore">어떤 이미지를 만들까요?</label><textarea id="createCore" class="wide textarea" maxlength="6000" required placeholder="카페 여름 신메뉴 포스터야. 망고빙수 8,900원을 크게 보여줘."></textarea>
 <div class="quick-examples"><button type="button" data-example="poster">카페 포스터</button><button type="button" data-example="product">제품 행사</button><button type="button" data-example="sns">SNS 이벤트</button></div>
+<div class="creation-choices options-grid">
+<div class="field"><label for="createUse">어떤 형식으로 만들까요?</label><select id="createUse" aria-describedby="createFormatHint"></select><p class="hint" id="createFormatHint"></p></div>
+<div class="field"><label for="createDesignMood">어떤 분위기가 좋나요? <small>선택</small></label><select id="createDesignMood" aria-describedby="createMoodHint"></select><p class="hint" id="createMoodHint"></p></div>
+</div>
 <div class="copy-review"><div class="field-title"><label for="createVisibleText">이미지에 넣을 글자</label><button type="button" class="text-button" id="suggestCopy">내 말에서 찾아보기</button></div><p id="copyReviewHint" class="hint">이미지에 그대로 보일 문구만 적으세요. 비워두면 글자를 넣지 않아요.</p><textarea id="createVisibleText" maxlength="2000" rows="5" placeholder="망고빙수&#10;8,900원"></textarea><p id="contextSummary" class="context-summary"></p></div>
-<details class="advanced"><summary>크기·분위기·제품 정확성 <span>필요할 때만</span></summary>
+<details class="advanced reference-section" id="createReferenceDetails">
+<summary>참고 이미지로 만들기 <span>선택</span></summary>
+<p class="hint">마음에 드는 디자인이 있나요? 여기서 미리 보고, 요청문과 함께 같은 이미지를 AI에도 첨부하세요.</p>
+<div class="reference-upload">
+<div class="file-picker"><label for="createReferenceInput">참고 이미지 선택</label><input id="createReferenceInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="createReferenceFileName"></div>
+<p id="createReferenceFileName" class="upload-filename hint">선택한 참고 이미지 없음</p>
+<p id="createReferenceError" class="inline-error" role="alert"></p>
+<div id="createReferencePreviewGroup" hidden><img id="createReferencePreview" alt="새 디자인에 참고할 이미지 미리보기"><div class="preview-meta"><p id="createReferenceMeta" class="hint"></p><button id="removeCreateReference" type="button" class="text-button">참고 이미지 빼기</button></div></div>
+</div>
+<fieldset class="reference-options" id="createReferenceOptions" disabled><legend>어떻게 참고할까요?</legend>
+<label class="reference-mode"><input type="radio" name="createReferenceMode" value="layout" checked><span><strong>이 이미지처럼 구성까지</strong><small>제목·사진 위치와 크기, 여백, 색감까지 참고해요.</small></span></label>
+<label class="reference-mode"><input type="radio" name="createReferenceMode" value="mood"><span><strong>이 느낌만 가져오기</strong><small>색감·글자 느낌·질감·조명은 참고하고 배치는 새로 만들어요.</small></span></label>
+</fieldset>
+<p class="hint">참고 이미지의 문구·브랜드·로고·가격은 가져오지 않아요. 내가 적은 내용과 선택한 형식·크기가 먼저예요.</p>
+</details>
+<details class="advanced"><summary>크기·세부 분위기·제품 정확성 <span>필요할 때만</span></summary>
 <div class="options-grid">
-<div class="field"><label for="createUse">어디에 쓰나요?</label><select id="createUse"><option value="">내 말에서 판단</option>포스터</option><option>SNS</option><option>유튜브 썸네일</option><option>프로필</option><option>제품</option><option>앱 UI</option></select></div>
 <div class="field"><label for="createRatio">비율 · 출력 규격</label><select id="createRatio"><option value="자동">내용에 맞게</option value="1:1">정사각형 1:1</option><option value="4:5">세로 4:5</option><option value="9:16">세로 9:16</option><option value="16:9">가로 16:9</option><option value="custom">직접 입력</option></select><input id="customRatio" hidden maxlength="80" placeholder="예: A1 가로 / 1080×1920px" aria-label="직접 입력한 출력 규격"></div>
-<div class="field"><label for="createMood">어떤 분위기인가요?</label><input id="createMood" maxlength="160" placeholder="내 말에 맞게 · 예: 밝고 깔끔하게"></div>
+<div class="field"><label for="createMood">분위기를 더 설명할까요?</label><input id="createMood" maxlength="160" placeholder="예: 흰 배경에 초록색 포인트, 장식은 적게"></div>
 <div class="field"><label for="createOutputType">결과 모습</label><select id="createOutputType"><option value="design">디자인 자체</option><option value="mockup">실제 사용하는 모습 (목업)</option></select></div>
 <div class="field full"><label for="createAccuracy">제품 모양 정확하게</label><select id="createAccuracy"><option value="auto">제품명이 있으면 자동 보호</option><option value="exact">꼭 정확해야 해요</option><option value="similar">비슷한 느낌이면 괜찮아요</option></select><label class="check-label"><input id="createReference" type="checkbox">정확한 제품 사진을 AI에 함께 첨부할게요</label><p class="hint">제품 사진은 사용할 AI에 직접 첨부하세요. 검색할 수 없어도 다른 모델로 대체하지 않도록 요청해요.</p></div>
 </div></details>
@@ -56,8 +74,8 @@
       <h2>1. 원본 이미지를 올려주세요</h2>
       <p>원본 파일은 수정하거나 압축하지 않습니다. 편집 화면에서는 보기 좋게 맞춰 보여주고, 가이드 이미지는 원본 픽셀 크기로 따로 만듭니다.</p>
       <div class="photo-upload">
-        <label for="photoInput">사진 선택</label>
-        <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="loadPhotoFile(event)">
+        <div class="file-picker"><label for="photoInput">사진 선택</label>
+        <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="loadPhotoFile(event)" aria-describedby="photoFileName"></div>
         <span class="photo-file-name" id="photoFileName">선택된 사진 없음</span>
       </div>
       <div class="photo-empty" id="photoEmpty">사진을 선택한 뒤 <b>수정 위치 표시하기</b>를 눌러 전체화면에서 표시할 수 있어요.</div>
@@ -128,7 +146,7 @@
 <div class="module-head"><span class="eyebrow">같은 나, 새로운 느낌</span><h1 tabindex="-1">화풍 만들기</h1><p>사진 한 장으로 해보고 싶은 변화를 골라보세요.</p></div>
 <div class="style-catalog" id="styleCatalog" aria-label="사진 변환 선택"></div>
 <div class="work-layout style-work"><form id="styleForm" class="card input-card"><div class="selected-style"><span class="eyebrow">선택한 변환</span><h2 id="styleTitle"></h2><p id="styleDescription"></p></div>
-<div class="style-upload"><label for="styleInput">1. 바꿀 사진 선택</label><input id="styleInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="hint">여기서는 미리보기만 해요. 요청문과 함께 같은 사진을 AI에도 첨부해주세요.</p><img id="stylePreview" hidden alt="선택한 원본 사진 미리보기"><p id="styleFileName" class="hint"></p></div>
+<div class="style-upload"><label for="styleInput">1. 바꿀 사진 선택</label><input id="styleInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><p class="hint">여기서는 미리보기만 해요. 요청문과 함께 같은 사진을 AI에도 첨부해주세요.</p><img id="stylePreview" hidden alt="선택한 원본 사진 미리보기"><p id="styleFileName" class="hint upload-filename"></p><p id="styleFileMeta" class="hint"></p></div>
 <div class="change-summary"><p><b>바꿀 것</b><span id="styleChanges"></span></p><p><b>지킬 것</b><span id="styleKeeps"></span></p></div>
 <label for="styleCore">2. 원하는 점이 더 있나요? <small>선택</small></label><textarea id="styleCore" rows="3" maxlength="3000" placeholder="예: 연보라색 프레임으로, 머리 모양은 그대로"></textarea>
 <details class="advanced"><summary>넣고 싶은 글자 <span>기본은 글자 없이</span></summary><label for="styleVisibleText">이 글자만 넣어주세요</label><textarea id="styleVisibleText" maxlength="600" rows="2" placeholder="예: MY WEEKEND"></textarea></details>
